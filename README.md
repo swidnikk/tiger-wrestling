@@ -2,7 +2,7 @@
 
 A 3D folkstyle wrestling simulator for learning techniques and planning for JV tournaments.
 
-- **Technique:** 12 moves in 3D. Turn a key detail off to see how the move gets countered.
+- **Technique:** 13 moves in 3D. Turn a key detail off to see how the move gets countered.
 - **Match:** wrestle a full match or a three-match bracket with high school scoring.
 - **Challenge a friend:** in Match, pick a move and text a link. Your friend picks a defense without seeing it, then sends one back. There is no server or account: the link holds the whole match.
 - **Scoring:** what every point is worth, with a 3D referee showing the hand signals.

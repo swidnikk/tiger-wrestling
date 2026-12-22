@@ -20,7 +20,7 @@ if(process.argv[2]==='balance'){
  const step=(s,id,d)=>{ // [chance, next state]; s={n,a,b,pos,flat}, a is the mover, pos: 0 feet, 1 mover on top, 2 mover on bottom
   const pl=['feet','top','bot'][s.pos],m=DUEL[pl].mv[id];let p=m.hit[d];if(s.flat&&pl==='top'&&id!=='cut')p+=.15;if(s.flat&&pl==='bot'&&id!=='base')p-=.25;p=Math.max(.03,p);
   const out=[],go=(q,a,b,pos,flat,win)=>q>0&&out.push([q,a,b,pos,flat,win]),{a,b}=s,miss=1-p;
-  if(pl==='feet'){const t=id==='throw';go(p*(t?.6:1),3,0,1,t);if(t)go(p*.4,5,0,1,true);go(miss*m.ctr,0,3,2,false);go(miss*(1-m.ctr),0,0,0,false)}
+  if(pl==='feet'){const t=id==='throw',nf=t?.4:id==='fireman'?.3:0;go(p*(1-nf),3,0,1,t);go(p*nf,5,0,1,t);go(miss*m.ctr,0,3,2,false);go(miss*(1-m.ctr),0,0,0,false)}
   else if(id==='breakdown'){go(p,0,0,1,true);go(miss,0,0,1,s.flat)}else if(id==='cut')go(1,0,1,0,false);
   else if(pl==='top'){const pin=s.flat?.2:0;go(p*pin,0,0,1,true,1);go(p*(.7-pin),2,0,1,true);go(p*.2,3,0,1,true);go(p*.1,4,0,1,true);go(miss*m.ctr,0,2,2,false);go(miss*(1-m.ctr),0,0,1,s.flat)}
   else if(id==='base'){go(p,0,0,2,false);go(miss,0,0,2,s.flat)}

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AHS Tiger Wrestling simulator</title>
-<meta name="claude:search" content="A 3D folkstyle wrestling simulator styled for Analy High (AHS) Tiger Wrestling, with nine other Northern California schools in their colors. Step through 12 techniques, switch key details off to see the counter, wrestle a full match with high school scoring, and learn how every point is scored from a 3D referee who shows the hand signals. Royal blue, white and red. Also: wrestling game, technique trainer, scoring and referee signals guide.">
+<meta name="claude:search" content="A 3D folkstyle wrestling simulator styled for Analy High (AHS) Tiger Wrestling, with nine other Northern California schools in their colors. Step through 13 techniques, switch key details off to see the counter, wrestle a full match with high school scoring, and learn how every point is scored from a 3D referee who shows the hand signals. Royal blue, white and red. Also: wrestling game, technique trainer, scoring and referee signals guide.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d1538);--ink:light-dark(#101a40,#f4f6ff);--dim:light-dark(#515a7d,#b8c2e8);--line:light-dark(#d5dbee,#33427f);--soft:light-dark(#eef2fc,#1a2554);--blue:light-dark(#1f45c4,#93a9ff);--red:light-dark(#d92a1c,#ff8274);--good:light-dark(#0b7a45,#63d99a);--stage:light-dark(#c91f2e,#7d1220);--ray:light-dark(#d8323f,#8f1b2a);--btn:#c91f2e}
@@ -159,6 +159,7 @@ const E={
  single:{name:'Single leg',pos:['neutral','tie'],sk:'shot',df:'spr',base:-.25,su:.5,no:-.45,t:18,cost:7,ctr:.2,kind:'td'},
  snap:{name:'Snap down, go behind',pos:['tie'],sk:'set',df:'spr',base:-.35,su:.35,no:-.3,str:.4,t:15,cost:5,ctr:.1,kind:'td'},
  drag:{name:'Arm drag',pos:['tie'],sk:'set',df:'set',base:-.45,su:.4,no:-.3,t:13,cost:4,ctr:.09,kind:'td'},
+ fireman:{name:'Fireman’s carry',pos:['tie'],sk:'shot',df:'spr',base:-.5,su:.45,no:-.35,str:.4,t:13,cost:7,ctr:.24,kind:'td'},
  throw:{name:'Head-and-arm throw',pos:['tie'],sk:'str',df:'spr',base:-1,su:.3,no:-.2,str:.6,t:12,cost:9,ctr:.58,kind:'td'},
  circle:{name:'Circle and breathe',pos:['neutral','tie'],t:15,cost:-7,kind:'rest'},
  breakdown:{name:'Chop breakdown',pos:['top'],sk:'top',df:'bot',base:0,str:.5,t:14,cost:4,kind:'top'},
@@ -219,7 +220,7 @@ class Match{
   if(m.kind==='setup'){if(id==='tie'){this.pos='tie';this.setup=[0,0];this.setup[ok?i:j]=1}else this.setup[i]=ok?1:0}
   else if(m.kind==='rest'){this.setup=[0,0];this.pos='neutral';if(r()<.2)this.call(i,ev)}
   else if(m.kind==='td'){used();
-   if(ok){ev.pts.push(this.pts(i,3,'Takedown'));control(i,r()<.3);if(id==='throw'){this.flat=true;if(r()<.7)this.nearfall(i,.3,ev)}}
+   if(ok){ev.pts.push(this.pts(i,3,'Takedown'));control(i,r()<.3);if(id==='throw'){this.flat=true;if(r()<.7)this.nearfall(i,.3,ev)}else if(id==='fireman'&&r()<.35)this.nearfall(i,.12,ev)}
    else if(r()<m.ctr*(1+(this.w[j].s.spr-this.w[i].s[m.sk])/90)*(ev.setup?.75:1.15)){ev.ctr=1;ev.pts.push(this.pts(j,3,'Takedown'));control(j,r()<.35)}
    else free()}
   else if(m.kind==='top'){if(ok){this.flat=true;this.knee=false}}
@@ -260,7 +261,7 @@ class Match{
   if(pl==='neutral'){if((prot&&r()<.45)||(this.en[i]<30&&r()<.4))return'circle';
    if(!this.setup[i]&&r()*100<q.setup)return q.attack==='ties'?(r()<.8?'tie':'fake'):q.attack==='legs'?(r()<.7?'fake':'tie'):W({fake:1,tie:1});
    return q.attack==='ties'&&!this.setup[i]?W({tie:3,single:1}):W({double:1,single:1.1})}
-  if(pl==='tie'){const big=q.throws||0;if(prot&&r()<.3)return'circle';return q.attack==='legs'?W({single:3,double:2,snap:1,drag:1,throw:big}):W({snap:3,drag:2.5,single:1.5,throw:.2+big})}
+  if(pl==='tie'){const big=q.throws||0;if(prot&&r()<.3)return'circle';return q.attack==='legs'?W({single:3,double:2,snap:1,drag:1,throw:big}):W({snap:3,drag:2.5,single:1.5,fireman:1,throw:.2+big})}
   if(pl==='top')return prot&&q.top!=='turn'?'ride':q.top==='release'?(ahead>=2&&r()<.75?'cut':'breakdown'):q.top==='ride'?W({ride:3,breakdown:2,half:.4}):this.knee?W({cradle:3,breakdown:1}):W({breakdown:4,cradle:1,half:.6});
   if(pl==='flat')return q.top==='ride'?W({ride:2,half:2}):q.top==='release'?W({half:2,cut:1.5}):W({half:5,ride:.6});
   if(pl==='under')return this.r()<.75?'base':'hands';
@@ -283,7 +284,7 @@ const DUEL={v:1,goal:7,limit:16,max:24,
  // hit: chance to work against each of the three defenses. ctr: chance that a miss scores for the defender.
  feet:{
   def:[['Hips back','Ready for leg attacks'],['Head up, elbows in','Ready for snaps and drags'],['Hips in, stay square','Ready for throws']],
-  mv:{double:{hit:[.05,.85,.55],ctr:.2},single:{hit:[.2,.68,.48],ctr:.1},snap:{hit:[.8,.05,.5],ctr:.17},drag:{hit:[.6,.18,.65],ctr:.14},throw:{hit:[.6,.55,.04],ctr:.5}}},
+  mv:{double:{hit:[.05,.85,.55],ctr:.2},single:{hit:[.2,.68,.48],ctr:.1},snap:{hit:[.8,.05,.5],ctr:.17},drag:{hit:[.6,.18,.65],ctr:.14},throw:{hit:[.6,.55,.04],ctr:.5},fireman:{hit:[.06,.42,.8],ctr:.15}}},
  top:{
   def:[['Elbows tight, head up','Ready for the half nelson'],['Kick the legs long','Ready for the cradle'],['Post wide, solid base','Ready to be broken down']],
   mv:{half:{hit:[.03,.4,.3],ctr:.1},cradle:{hit:[.4,.03,.35],ctr:.2},breakdown:{hit:[.75,.75,.1],ctr:0},cut:{hit:[1,1,1],ctr:0}}},
@@ -293,7 +294,7 @@ const DUEL={v:1,goal:7,limit:16,max:24,
  // Why the best defense works, and why the move was open otherwise.
  why:{double:['Hips back takes the legs away.','The hips were close enough to reach.'],single:['With the hips back there is no leg to grab.','The lead leg was there to take.'],
   snap:['With the head up there is nothing to pull down.','The head was forward, so it came straight down.'],drag:['A tight elbow gives no handle.','The arm was loose enough to pull past.'],
-  throw:['Hips in and square can’t be lifted.','The hips were too far away to block the throw.'],half:['A tight elbow closes the door on the half.','The arm was open enough to slide under.'],
+  fireman:['With the hips back there is nothing to load.','The hips were close enough to get under.'],throw:['Hips in and square can’t be lifted.','The hips were too far away to block the throw.'],half:['A tight elbow closes the door on the half.','The arm was open enough to slide under.'],
   cradle:['A long leg can’t be locked to the head.','The knee was close enough to the head to lock.'],breakdown:['A wide post holds the base up.','There was no post on that side.'],
   standup:['Lifting them off the mat stops the stand-up.','Nobody was lifting, so the feet came up.'],sitout:['Following the hips keeps you behind them.','The hips got away first.'],
   switch:['A heavy hip and a tucked arm leave no lever.','The arm was there to use as a lever.'],base:['',''],cut:['','']}};
@@ -310,7 +311,7 @@ function replay(seed,turns){
   ev.ok=r()<Math.max(.03,p);
   const pts=(k,n,w)=>{g.score[k]+=n;ev.pts.push([k,n,w])},hold=(k,f)=>{g.pos='mat';g.ctl=k;g.flat=f},free=()=>{g.pos='neutral';g.ctl=-1;g.flat=false};
   const ctr=!ev.ok&&r()<m.ctr,x=r();
-  if(place==='feet'){if(ev.ok){pts(i,3,'Takedown');hold(i,id==='throw');if(id==='throw'&&x<.4){ev.nf=2;pts(i,2,'Near fall')}}else if(ctr){ev.ctr=1;pts(j,3,'Takedown');hold(j,false)}else free()}
+  if(place==='feet'){if(ev.ok){pts(i,3,'Takedown');hold(i,id==='throw');if(id==='throw'&&x<.4||id==='fireman'&&x<.3){ev.nf=2;pts(i,2,'Near fall')}}else if(ctr){ev.ctr=1;pts(j,3,'Takedown');hold(j,false)}else free()}
   else if(id==='breakdown'){if(ev.ok)g.flat=true}
   else if(id==='cut'){pts(j,1,'Escape');free()}
   else if(place==='top'){if(ev.ok){if(g.flat&&x<.2){ev.nf=ev.fall=1;g.over={w:i,how:'Pin'}}else{ev.nf=x<.7?2:x<.9?3:4;pts(i,ev.nf,'Near fall');g.flat=true}}else if(ctr){ev.ctr=1;pts(j,2,'Reversal');hold(j,false)}}
@@ -400,6 +401,17 @@ hl35:[W([-.3,.42,.1],[-.5,.78,-.06],[-.8,-.5,-.5],[-.72,.3,-.3],[-.62,.4,-.12],[
      W([-.58,.78,-.14],[-.66,.3,-.2],[.9,-.2,0],[-.5,.2,.2],[-.9,.3,-.4],[-.75,1.35,.05],[-.6,1.4,-.25],{hd:[.3,-.6,0]})],
 hl4:[W([-.5,.22,-.5],[-.42,.46,-.1],[-.4,-1,.5],[-.62,.24,.18],[-.16,.2,.1],[-.86,.08,-1.0],[-.1,.08,-.98]),
      W([-.92,.15,.0],[-.42,.16,.02],[0,1,0],[-.34,.2,.6],[-.62,.5,-.22],[-1.46,.09,.24],[-1.42,.09,-.2],{kl:[0,1,.3],kr:[0,1,-.3]})],
+// fireman's carry: under the arm, load across the shoulders, tip over the near shoulder
+fc1:[W([-.4,.74,0],[-.15,1.15,0],FWD,[.3,1.08,-.27],[.2,1.06,.2],[-.66,.08,-.24],[-.18,.08,.2],{hd:[.5,.8,.3]}),
+     W([.5,.8,0],[.32,1.27,0],[-1,0,0],[-.06,1.12,.24],[.0,1.12,-.3],[.74,.08,.22],[.38,.08,-.2],{hd:[-.5,.8,.3]})],
+fc2:[W([.02,.42,.02],[.28,.82,-.1],[1,-.1,0],[.16,.74,-.46],[.62,.5,-.1],[-.42,.07,-.14],[-.36,.07,.2],{kl:[1,-1,0],kr:[1,-1,0],hd:[.5,.7,-.5]}),
+     W([.56,.84,.06],[.24,1.2,.0],[-1,-.6,0],[-.16,.82,.3],[.06,.78,-.44],[.82,.08,.26],[.62,.08,-.2],{hd:[-.9,.3,.1]})],
+fc3:[W([.04,.45,.04],[.2,.9,-.02],[1,0,-.1],[.24,.78,-.46],[.42,.94,.34],[-.4,.07,-.14],[-.36,.07,.22],{kl:[1,-1,0],kr:[1,-1,0],hd:[.6,.6,-.1]}),
+     W([.2,1.12,.3],[.18,1.1,-.19],[0,-1,0],[-.14,.72,-.42],[.3,.7,-.5],[.0,.66,.92],[.42,.72,.9],{hd:[.1,-.3,-1]})],
+fc4:[W([.06,.42,-.02],[.22,.74,-.34],[.9,-.2,-.5],[.3,.3,-.74],[.42,.76,-.14],[-.36,.07,-.24],[-.3,.07,.2],{kl:[1,-1,0],kr:[1,-1,0],hd:[.7,.4,-.4]}),
+     W([.42,.76,-.36],[.36,.42,-.7],[.9,.3,-.2],[.62,.3,-.95],[.34,.22,-1.0],[.6,1.15,.1],[.4,1.05,.2],{hd:[.1,-.3,-.9]})],
+fc5:[W([.02,.34,-.42],[.3,.5,-.76],[.5,-1,-.2],[.56,.16,-.94],[.6,.22,-.52],[-.5,.07,-.34],[-.42,.07,.06],{kl:[1,-1,0],kr:[1,-1,0]}),
+     W([.5,.16,-.4],[.42,.17,-.89],[0,1,0],[.86,.2,-1.05],[.02,.34,-1.0],[.72,.09,.2],[.42,.09,.24],{kl:[.2,1,0],kr:[-.2,1,0]})],
 // referee's position, A on top
 top:[W([-.32,.5,-.38],[.05,.8,-.2],[.8,-.5,.45],[.42,.34,-.27],[.06,.33,.14],[-.12,.08,-.74],[-.8,.07,-.34],{kl:[.4,1,-.7],kr:[1,-.8,0]}),
      W([0,.46,0],[.47,.56,0],DOWN,[.56,.04,-.21],[.56,.04,.21],[-.44,.06,-.15],[-.44,.06,.15],{kl:[1,-1,0],kr:[1,-1,0],hd:[1,.35,0]})],
@@ -492,6 +504,10 @@ const M=[
  ok:[['tie',.7,'Collar tie. Push in, and wait for them to push back.'],['sn',.5,'They push. Step back and pull the head toward the mat.'],['fh~',.7,'Weight is past their toes, so their hands must catch the mat.'],['gb~',.6,'Keep chest pressure on and circle toward the hip.'],['top',.8,'Spin behind. Takedown, 3 points.']],
  keys:[['Make them push first','You add your pull to their push. Two forces, same direction.','They are sitting back, so you are pulling against their whole weight.',.8,'reset'],['Move your feet as you snap','Stepping back makes the space they fall into.','Your own hips are in the way and they stay on their feet.',.6,'reset'],['Circle right away','The go-behind is open for about a second.','They recover to their knees, look up and stand.',.5,'reset']],
  drill:'Partner pushes in on a collar tie. Snap and spin behind, 3 × 8 each side. Count one second from snap to hips.',legal:'Pull, do not slap or strike. In a front headlock you need an arm in with the head.'},
+{id:'fireman',g:'On your feet',pts:'3 points, and often near fall',a:'dropwire',b:'metronome',one:'Slide under the arm, load them on your shoulders, tip them over.',
+ ok:[['tie',.6,'Tie up. You need one of their arms.'],['fc1',.7,'Grip behind the elbow and pin that arm to your chest.'],['fc2',.8,'Drop to your knees under them. Head under the armpit, free arm between the legs.'],['fc3',.8,'Hips under your shoulders, back straight. Their weight is now on you, not on their feet.'],['fc4',.5,'Pull the arm down and lift the thigh. They tip over your shoulder.'],['fc5',.9,'Chest on chest. Takedown, 3 points, and maybe near fall too.']],
+ keys:[['Keep the arm','The arm is the handle that tips them over.','They pull the elbow free and square up. There is nothing to load.',.8,'reset'],['Drop your knees under your hips','Being right underneath lets your legs and hips carry the weight.','You reach from too far away, so they sprawl and you hold them up with your arms.',.9,'sprawl'],['Head up, back straight','Looking up keeps your shoulders under their weight and protects your neck.','Your head drops and they push you flat.',.8,'headDown']],
+ drill:'Drop under and load, no finish, 10 each side. Then slow finishes on a crash mat, 3 × 5 each side, with a partner who lets you.',legal:'Tip them to the mat under control and go down with them. Dropping or slamming them is a penalty. Learn it with a coach watching.'},
 {id:'drag',g:'On your feet',pts:'3 points',a:'hairpin',b:'keel',one:'Move their arm across and walk past it.',
  ok:[['tie',.6,'They reach. That arm is a handle.'],['ad1',.6,'One hand on the wrist, the other cupped behind the triceps.'],['ad2',.6,'Pull the arm across and step your hip past theirs.'],['su2',.8,'You are behind them. They are facing the wrong way.'],['mr',.6,'Return them to the mat under control.'],['flat',.5,'Weight forward on the back.'],['top',.7,'Takedown, 3 points.']],
  keys:[['Take the arm they give you','A reaching arm is already moving the way you want.','The elbow is tight to the ribs and will not move.',.8,'reset'],['Step past, do not just pull','You are moving yourself around them, not them around you.','They square up and you are back where you started.',.7,'reset'],['Lock around the waist','Hips decide who has control.','They feel the space, hit the hip and face you again.',.5,'reset']],
@@ -540,7 +556,7 @@ const M=[
 // Levels: 1 Learn, 2 Expand, 3 Advance. Based mainly on USA Wrestling's three-level folkstyle core curriculum,
 // checked against a club curriculum and Welker's youth syllabus. Sources often disagree, so a coach should review these.
 const LEVELS=['','Learn','Expand','Advance'];
-const LEVEL={double:1,sprawl:1,snap:1,standup:1,breakdown:1,half:1,single:2,sitout:2,switch:2,cradle:2,drag:3,throw:3};
+const LEVEL={double:1,fireman:1,sprawl:1,snap:1,standup:1,breakdown:1,half:1,single:2,sitout:2,switch:2,cradle:2,drag:3,throw:3};
 const MV=Object.fromEntries(M.map(m=>[m.id,m]));
 // How each result is shown during a match: [good, bad, countered]
 const SEQ={
@@ -549,6 +565,7 @@ const SEQ={
  single:[['sl1','sl2','sl3','sl4','top'],['sl1','sl2','neutral'],['sl1','fh','gb','top~']],
  snap:[['sn','fh~','gb~','top'],['sn','neutral'],['sn','sl1~','sl4~','top~']],
  drag:[['ad1','ad2','su2','mr','top'],['ad1','neutral'],['ad1','ad2~','su2~','mr~','top~']],
+ fireman:[['fc1','fc2','fc3','fc4','fc5'],['fc1','neutral'],['fc1','fc2','fh','gb','top~']],
  throw:[['hl1','hl2','hl3','hl35','hl4'],['hl1','neutral'],['hl1','hl2','su2~','mr~','top~']],
  breakdown:[['bd1','flat'],['bd1','top']],half:[['hn1','hn2','pin'],['hn1','top'],['bd1','sw1','sw2','top~']],cradle:[['cr1','cr2','cr3'],['cr1','top'],['cr1','sw1','sw2','top~']],
  standup:[['su1','su2','su3','neutral'],['su1','mr','top']],sitout:[['so1','so2','neutral'],['so1','bd1','top'],['so1','sob']],switch:[['sw1','sw2','top~'],['sw1','bd1','top']]
@@ -560,6 +577,7 @@ const RX={
  single:[['Hips square, whizzer in',-.7,'An overhook with square hips keeps your weight on your foot.'],['Push the head down',-.45,'If the head drops, the drive stops.'],['Hop backward',.55,'Hopping straight back is where they want you to go.']],
  snap:[['Hips under you, head up',-.65,'Head over hips means nothing to pull down.'],['Circle and clear the tie',-.45,'No grip, no snap.'],['Push harder',.65,'They wanted your push. You helped them.']],
  drag:[['Elbow in, face them',-.65,'A tight elbow gives them no handle.'],['Drag them back',-.3,'Re-dragging works if you are quick.'],['Leave the arm out',.6,'A long arm is a free ride to your back.']],
+ fireman:[['Sprawl, hips back',-.7,'They can’t load your hips if your hips aren’t there.'],['Pull your elbow in',-.5,'Without your arm they have nothing to tip you with.'],['Lean over their back',.65,'You put your own weight on their shoulders.']],
  throw:[['Hips in, step around',-.8,'Get your hips below theirs and they cannot lift.'],['Drop your level',-.5,'A lower center is hard to throw.'],['Lean on them',.75,'Leaning gives them the push they need.']],
  breakdown:[['Post the hand back out',-.6,'You replace the missing post right away.'],['Stand up right now',-.35,'Moving up beats settling in.'],['Lean away',.5,'You leaned toward the open corner.']],
  half:[['Elbow tight, look away',-.65,'A tight elbow closes the door on the half.'],['Peel the hand off your head',-.5,'No lever on the head, no turn.'],['Grab the leg behind you',.55,'Reaching opens your armpit.']],
@@ -959,7 +977,7 @@ function act(i,id,resp=0,rx){const m=mt.m,sc=[...m.score],per=m.period,clk=m.clo
  const ro=bot?[1-i,i]:[i,1-i];
  const nm=k=>k?on2():myName();
  const tail=[];if(!ev.bell&&!m.over&&!ev.nf&&m.pos==='mat'&&m.flat)tail.push(m.ctl===ro[0]?'flat':'flat~');
- if(ev.nf&&!ev.fall&&!['half','cradle'].includes(id)&&id!=='throw'&&id!=='sitout')tail.push('pin');
+ if(ev.nf&&!ev.fall&&!['half','cradle','throw','fireman','sitout'].includes(id))tail.push('pin');
  const full=[...seq,...tail],line=say(ev,i,nm);cap(`${nm(i)}: ${E[id].name.toLowerCase()}`);
  const done=()=>{busy=false;if(tab!=='match')return;cap(line);const q=ev.pts.filter(p=>p[1]);if(ev.fall)pop('Pin!');else if(q.length)pop('+'+q.reduce((a,p)=>a+(p[0]===q[0][0]?p[1]:0),0));
   explain(ev,i,nm,rx,line);mt.rows.unshift([PN[per].replace('Period ','P')+' '+mm(clk),line,m.score.join('–')]);$('log').innerHTML='<li><b>Clock</b><b>What happened</b><b>Score</b></li>'+mt.rows.map(r=>`<li><span>${r[0]}</span><span>${esc(r[1])}</span><b>${r[2]}</b></li>`).join('');
@@ -1072,9 +1090,9 @@ function readHash(){const h=location.hash.slice(1);if(!h)return;if(h==='challeng
  if(!store(NKEY))store(NKEY,g.names[me]);keep(games[g.id]);openDuel(g.id,1)}
 function duelError(t){leaveDuel();show('match');$('solo').hidden=true;$('duel').hidden=false;cap('This challenge can’t be opened.');$('duel').innerHTML=`<h2>This challenge can’t be opened</h2><p>${t}</p><div class="row"><button class="go" data-x="new">Start a new challenge</button><button data-x="leave">Wrestle a school</button></div>`}
 // Poses for one exchange. The person on the left of the screen is always the person holding this phone.
-function film(ev){const S=SEQ[ev.id],flat=ev.from.flat,mat=ev.from.pos==='mat',bot=ev.place==='bot',pre=['snap','drag','throw'].includes(ev.id)?['tie']:[];
+function film(ev){const S=SEQ[ev.id],flat=ev.from.flat,mat=ev.from.pos==='mat',bot=ev.place==='bot',pre=['snap','drag','throw','fireman'].includes(ev.id)?['tie']:[];
  const seq=[...pre,...(ev.ok?S[0]:ev.ctr&&S[2]?S[2]:S[1]||[mat?(flat?'flat':'top'):'neutral'])],top=bot?1-ev.i:ev.i,ro=[top,1-top];
- if(ev.fall||ev.nf&&!['half','cradle','throw'].includes(ev.id))seq.push('pin');else if(!ev.nf&&ev.to.pos==='mat'&&ev.to.flat)seq.push(ev.to.ctl===top?'flat':'flat~');return{seq,ro}}
+ if(ev.fall||ev.nf&&!['half','cradle','throw','fireman'].includes(ev.id))seq.push('pin');else if(!ev.nf&&ev.to.pos==='mat'&&ev.to.flat)seq.push(ev.to.ctl===top?'flat':'flat~');return{seq,ro}}
 const line2=(ev,g)=>{const n=E[ev.id].name.toLowerCase(),a=g.names[ev.i],b=g.names[1-ev.i];if(ev.fall)return`${a} hits the ${n} and gets the pin!`;if(ev.id==='cut')return`${a} lets ${b} up. Escape ${b}, 1.`;
  const p=ev.pts.map(q=>`${q[2]} ${g.names[q[0]]}, ${q[1]}`).join('. ');if(ev.ok)return ev.id==='breakdown'?`${a} breaks ${b} down flat.`:ev.id==='base'?`${a} gets back to hands and knees.`:`${a} hits the ${n}. ${p}.`;return ev.ctr?`${b} stops the ${n} and scores. ${p}.`:`${b} stops the ${n}.`};
 const read2=(ev,g)=>{if(ev.read===null)return'';const d=DUEL[ev.place].def[ev.d][0].toLowerCase(),w=DUEL.why[ev.id][ev.read?0:1],b=ev.i===g.me?who(g)+' chose':'You chose';

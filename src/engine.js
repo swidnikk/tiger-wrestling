@@ -13,6 +13,7 @@ const E={
  single:{name:'Single leg',pos:['neutral','tie'],sk:'shot',df:'spr',base:-.25,su:.5,no:-.45,t:18,cost:7,ctr:.2,kind:'td'},
  snap:{name:'Snap down, go behind',pos:['tie'],sk:'set',df:'spr',base:-.35,su:.35,no:-.3,str:.4,t:15,cost:5,ctr:.1,kind:'td'},
  drag:{name:'Arm drag',pos:['tie'],sk:'set',df:'set',base:-.45,su:.4,no:-.3,t:13,cost:4,ctr:.09,kind:'td'},
+ fireman:{name:'Fireman’s carry',pos:['tie'],sk:'shot',df:'spr',base:-.5,su:.45,no:-.35,str:.4,t:13,cost:7,ctr:.24,kind:'td'},
  throw:{name:'Head-and-arm throw',pos:['tie'],sk:'str',df:'spr',base:-1,su:.3,no:-.2,str:.6,t:12,cost:9,ctr:.58,kind:'td'},
  circle:{name:'Circle and breathe',pos:['neutral','tie'],t:15,cost:-7,kind:'rest'},
  breakdown:{name:'Chop breakdown',pos:['top'],sk:'top',df:'bot',base:0,str:.5,t:14,cost:4,kind:'top'},
@@ -73,7 +74,7 @@ class Match{
   if(m.kind==='setup'){if(id==='tie'){this.pos='tie';this.setup=[0,0];this.setup[ok?i:j]=1}else this.setup[i]=ok?1:0}
   else if(m.kind==='rest'){this.setup=[0,0];this.pos='neutral';if(r()<.2)this.call(i,ev)}
   else if(m.kind==='td'){used();
-   if(ok){ev.pts.push(this.pts(i,3,'Takedown'));control(i,r()<.3);if(id==='throw'){this.flat=true;if(r()<.7)this.nearfall(i,.3,ev)}}
+   if(ok){ev.pts.push(this.pts(i,3,'Takedown'));control(i,r()<.3);if(id==='throw'){this.flat=true;if(r()<.7)this.nearfall(i,.3,ev)}else if(id==='fireman'&&r()<.35)this.nearfall(i,.12,ev)}
    else if(r()<m.ctr*(1+(this.w[j].s.spr-this.w[i].s[m.sk])/90)*(ev.setup?.75:1.15)){ev.ctr=1;ev.pts.push(this.pts(j,3,'Takedown'));control(j,r()<.35)}
    else free()}
   else if(m.kind==='top'){if(ok){this.flat=true;this.knee=false}}
@@ -114,7 +115,7 @@ class Match{
   if(pl==='neutral'){if((prot&&r()<.45)||(this.en[i]<30&&r()<.4))return'circle';
    if(!this.setup[i]&&r()*100<q.setup)return q.attack==='ties'?(r()<.8?'tie':'fake'):q.attack==='legs'?(r()<.7?'fake':'tie'):W({fake:1,tie:1});
    return q.attack==='ties'&&!this.setup[i]?W({tie:3,single:1}):W({double:1,single:1.1})}
-  if(pl==='tie'){const big=q.throws||0;if(prot&&r()<.3)return'circle';return q.attack==='legs'?W({single:3,double:2,snap:1,drag:1,throw:big}):W({snap:3,drag:2.5,single:1.5,throw:.2+big})}
+  if(pl==='tie'){const big=q.throws||0;if(prot&&r()<.3)return'circle';return q.attack==='legs'?W({single:3,double:2,snap:1,drag:1,throw:big}):W({snap:3,drag:2.5,single:1.5,fireman:1,throw:.2+big})}
   if(pl==='top')return prot&&q.top!=='turn'?'ride':q.top==='release'?(ahead>=2&&r()<.75?'cut':'breakdown'):q.top==='ride'?W({ride:3,breakdown:2,half:.4}):this.knee?W({cradle:3,breakdown:1}):W({breakdown:4,cradle:1,half:.6});
   if(pl==='flat')return q.top==='ride'?W({ride:2,half:2}):q.top==='release'?W({half:2,cut:1.5}):W({half:5,ride:.6});
   if(pl==='under')return this.r()<.75?'base':'hands';
