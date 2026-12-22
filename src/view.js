@@ -37,18 +37,18 @@ function balance(J){
 
 class Fighter{
  constructor(scene,sc,id){this.g=new THREE.Group();scene.add(this.g);this.set(sc,id)}
- set(sc,id){
-  const R=this.R={...ROSTER[id],...SCHOOLS[sc]};this.sc=sc;this.id=id;this.g.traverse(o=>{if(o.geometry)o.geometry.dispose()});this.g.clear();
+ set(sc,id,own){
+  const R=this.R=own||{...ROSTER[id],...SCHOOLS[sc]};this.sc=sc;this.id=id;this.g.traverse(o=>{if(o.geometry)o.geometry.dispose()});this.g.clear();
   const mat=c=>new THREE.MeshToonMaterial({color:c,gradientMap:GRAD}),skin=mat(R.skin),suit=mat(R.suit),trim=mat(R.trim),shoe=mat(R.trim==='#ffffff'?R.suit:R.trim),hair=mat(R.hairC),dark=mat('#1b1420');
-  const mesh=(g,m,par=this.g,line=true)=>{const o=new THREE.Mesh(g,m);o.castShadow=true;par.add(o);if(line)o.add(new THREE.Mesh(g,INK));return o};
+  const mesh=(g,m,par=this.g,line=true)=>{const o=new THREE.Mesh(g,m);o.castShadow=true;par.add(o);if(line)o.add(new THREE.Mesh(g,INK));return o};this.kit={mesh,skin};const leg=R.ref?mat('#17171c'):skin,sleeve=R.ref?mat('#f4f4f6'):skin;
   const b=R.b,h=R.h,lathe=(L,rs)=>{const pts=[new THREE.Vector2(.001,-rs[0]*.7)];rs.forEach((r,i)=>pts.push(new THREE.Vector2(r*b,L*i/(rs.length-1))));pts.push(new THREE.Vector2(.001,L+rs[rs.length-1]*.7));return new THREE.LatheGeometry(pts,14)};
   const ball=(x,y,z)=>{const g=new THREE.SphereGeometry(1,16,12);g.scale(x,y,z);return g};
   this.seg={};this.ball={};
   const G={ua:lathe(LEN.ua*h,[.062,.068,.064,.054,.048]),fa:lathe((LEN.fa-.06)*h,[.048,.055,.05,.04,.034]),th:lathe(LEN.th*h,[.09,.1,.096,.083,.068,.06]),sh:lathe(LEN.sh*h,[.056,.068,.07,.056,.042,.036]),short:lathe(LEN.th*h*.52,[.097,.107,.105,.1])};
   for(const s of['l','r']){
-   this.seg['ua'+s]=mesh(G.ua,skin);this.seg['fa'+s]=mesh(G.fa,skin);this.seg['th'+s]=mesh(G.th,skin);this.seg['sh'+s]=mesh(G.sh,skin);this.seg['st'+s]=mesh(G.short,suit);
+   this.seg['ua'+s]=mesh(G.ua,sleeve);this.seg['fa'+s]=mesh(G.fa,skin);this.seg['th'+s]=mesh(G.th,leg);this.seg['sh'+s]=mesh(G.sh,leg);this.seg['st'+s]=mesh(G.short,suit);
    const hem=mesh(new THREE.TorusGeometry(.099*b,.009,6,18),trim,this.seg['st'+s],false);hem.rotation.x=Math.PI/2;hem.position.y=LEN.th*h*.51;
-   this.ball['s'+s]=mesh(ball(.078*b,.078*b,.078*b),skin);this.ball['e'+s]=mesh(ball(.05*b,.05*b,.05*b),skin);
+   this.ball['s'+s]=mesh(ball(.078*b,.078*b,.078*b),sleeve);this.ball['e'+s]=mesh(ball(.05*b,.05*b,.05*b),skin);
    this.ball['k'+s]=mesh(ball(.07*b,.07*b,.07*b),R.id==='x'?skin:dark);this.ball['h'+s]=mesh(ball(.102*b,.1*b,.105*b),suit);
    const hand=new THREE.Group();this.g.add(hand);const pm=mesh(ball(.042,.055,.026),skin,hand);pm.position.y=.03;const fi=mesh(ball(.036,.042,.024),skin,hand);fi.position.set(0,.078,.014);const th=mesh(ball(.015,.034,.015),skin,hand);th.position.set(s==='l'?.042:-.042,.035,.012);this['hand'+s]=hand;
    const ft=new THREE.Group();this.g.add(ft);const so=mesh(ball(.05,.045,.125),shoe,ft);so.position.set(0,-.028,.055);const an=mesh(ball(.047,.075,.052),shoe,ft);an.position.set(0,.025,0);const sl=mesh(new THREE.BoxGeometry(.085,.018,.22),mat('#ffffff'),ft,false);sl.position.set(0,-.066,.055);this['foot'+s]=ft}
@@ -64,10 +64,10 @@ class Fighter{
   const nose=mesh(ball(.016,.024,.022),skin,H,false);nose.position.set(0,-.012,.107);
   const mouth=mesh(ball(.028,.006,.01),dark,H,false);mouth.position.set(0,-.066,.096);
   for(const k of[-1,1]){const e=mesh(ball(.02,.014,.01),mat('#ffffff'),H,false);e.position.set(k*.036,.018,.096);e.rotation.z=k*.18;const pu=mesh(ball(.008,.009,.006),dark,H,false);pu.position.set(k*.034,.017,.105);
-   const br=mesh(new THREE.BoxGeometry(.044,.01,.012),R.mask?mat(R.mask):hair,H,false);br.position.set(k*.037,.044,.1);br.rotation.z=k*.22;
-   const ear=mesh(new THREE.CylinderGeometry(.04,.045,.03,16),trim,H);ear.rotation.z=Math.PI/2;ear.position.set(k*.098,.0,0);const er=mesh(new THREE.CylinderGeometry(.02,.02,.034,12),suit,H,false);er.rotation.z=Math.PI/2;er.position.set(k*.101,0,0)}
+   const br=mesh(new THREE.BoxGeometry(.044,.01,.012),R.mask?mat(R.mask):hair,H,false);br.position.set(k*.037,.044,.1);br.rotation.z=R.ref?-k*.06:k*.22;
+   if(!R.ref){const ear=mesh(new THREE.CylinderGeometry(.04,.045,.03,16),trim,H);ear.rotation.z=Math.PI/2;ear.position.set(k*.098,.0,0);const er=mesh(new THREE.CylinderGeometry(.02,.02,.034,12),suit,H,false);er.rotation.z=Math.PI/2;er.position.set(k*.101,0,0)}}
   if(R.mask){const g=new THREE.SphereGeometry(1,22,6,0,Math.PI*2,1.18,.48);g.scale(.097,.121,.109);mesh(g,mat(R.mask),H,false)}
-  for(const z of[.045,-.03]){const st=mesh(new THREE.TorusGeometry(.106,.009,6,24,Math.PI),trim,H,false);st.position.set(0,.008,z*.6);st.scale.y=1.12}
+  if(!R.ref)for(const z of[.045,-.03]){const st=mesh(new THREE.TorusGeometry(.106,.009,6,24,Math.PI),trim,H,false);st.position.set(0,.008,z*.6);st.scale.y=1.12}
   const cap=(t=1.05)=>{const g=new THREE.SphereGeometry(1,20,10,0,Math.PI*2,0,t);g.scale(.099,.123,.113);const c=mesh(g,hair,H,false);c.rotation.x=-.28;return c};
   if(R.hair!=='none')cap(R.hair==='beard'?.9:1.2);
   if(R.hair==='spikes')for(let i=0;i<5;i++){const c=mesh(new THREE.ConeGeometry(.032,.1,8),hair,H);c.position.set(0,.115-.018*Math.abs(i-1.5),.06-.042*i);c.rotation.x=.35-.4*i}
@@ -102,6 +102,7 @@ const _m=new THREE.Matrix4?new THREE.Matrix4():0;
 function basis(o,up,fwd){const y=up.clone().normalize(),z=fwd.clone().addScaledVector(y,-fwd.dot(y));if(z.lengthSq()<1e-5)z.set(y.y,-y.x,.01);z.normalize();const x=new V3().crossVectors(y,z);_m.makeBasis(x,y,z);o.quaternion.setFromRotationMatrix(_m)}
 function paint(R){
  const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d'),X=q=>q*1024,Yy=q=>(1-q)*512;
+ if(R.ref){g.fillStyle='#f4f4f6';g.fillRect(0,0,1024,512);g.fillStyle='#17171c';for(let i=0;i<16;i++)g.fillRect(i*64+16,0,32,512);g.fillRect(0,0,1024,26);return c}
  g.fillStyle=R.skin;g.fillRect(0,0,1024,512);g.fillStyle=R.suit;g.fillRect(0,Yy(.62),1024,512);
  // straps: front centre u=.5, back centre u=0/1
  const strap=(cx,neck,w)=>{g.fillStyle=R.suit;g.beginPath();g.moveTo(X(cx-w),Yy(.62));g.quadraticCurveTo(X(cx-w*.72),Yy(.74),X(cx-w*.8),Yy(1));g.lineTo(X(cx-neck),Yy(1));g.quadraticCurveTo(X(cx-neck),Yy(.8),X(cx),Yy(.77));g.quadraticCurveTo(X(cx+neck),Yy(.8),X(cx+neck),Yy(1));g.lineTo(X(cx+w*.8),Yy(1));g.quadraticCurveTo(X(cx+w*.72),Yy(.74),X(cx+w),Yy(.62));g.fill();g.strokeStyle=R.trim;g.lineWidth=9;g.stroke()};
@@ -160,6 +161,7 @@ class Stage{
  pose(){const K=this.keys;if(!K)return;let i=0;while(i<K.length-2&&K[i+1].t<=this.t)i++;const a=K[i],b=K[Math.min(i+1,K.length-1)],s=b.t>a.t?Math.min(1,Math.max(0,(this.t-a.t)/(b.t-a.t))):1,e=s*s*(3-2*s);
   this.cur=[0,1].map(k=>lerpW(a.w[k],b.w[k],e));const st=s>.35?b.i:a.i;if(st!==this.stepI&&st>=0){this.stepI=st;this.onStep&&this.onStep(st,(s>.35?b:a).cap)}}
  tick(dt){
+  if(this.md==='ref'){this.dirty=0;return this.drawRef(dt)}
   if(this.play&&this.keys){this.t+=dt*this.speed;if(this.t>=this.len){this.t=this.len;this.play=false;this.pose();if(!this.ended){this.ended=true;this.onEnd&&this.onEnd()}}else this.pose();this.dirty=1}
   this.br=(this.br||0)+dt;if(!this.cur)return;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!this.dirty&&calm)return;this.dirty=0;this.draw(calm?0:Math.sin(this.br*3)*.006)}
  draw(br=0){

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AHS Tiger Wrestling simulator</title>
-<meta name="claude:search" content="A 3D folkstyle wrestling simulator styled for Analy High (AHS) Tiger Wrestling, with nine other Northern California schools in their colors. Step through 12 techniques, switch key details off to see the counter, wrestle a full match with high school scoring, and test tournament game plans over thousands of simulated matches. Royal blue, white and red. Also: wrestling game, technique trainer, match strategy lab.">
+<meta name="claude:search" content="A 3D folkstyle wrestling simulator styled for Analy High (AHS) Tiger Wrestling, with nine other Northern California schools in their colors. Step through 12 techniques, switch key details off to see the counter, wrestle a full match with high school scoring, and learn how every point is scored from a 3D referee who shows the hand signals. Royal blue, white and red. Also: wrestling game, technique trainer, scoring and referee signals guide.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d1538);--ink:light-dark(#101a40,#f4f6ff);--dim:light-dark(#515a7d,#b8c2e8);--line:light-dark(#d5dbee,#33427f);--soft:light-dark(#eef2fc,#1a2554);--blue:light-dark(#1f45c4,#93a9ff);--red:light-dark(#d92a1c,#ff8274);--good:light-dark(#0b7a45,#63d99a);--stage:light-dark(#c91f2e,#7d1220);--ray:light-dark(#d8323f,#8f1b2a);--btn:#c91f2e}
@@ -41,7 +41,7 @@ h2.pick{display:inline-flex;align-items:center;gap:12px;min-height:44px;max-widt
 .cap{position:absolute;left:8px;right:8px;bottom:8px;pointer-events:none;display:flex;justify-content:center}
 .cap p{background:#fff;color:#101a40;border:2.5px solid #101a40;border-radius:12px;padding:6px 14px;font-weight:600;max-width:560px;text-align:center;line-height:1.3}
 .cap p:empty{display:none}
-.tools{position:absolute;right:8px;top:62px;display:grid;gap:6px}.tools button{background:#fffffff0;color:#101a40;border:2px solid #101a40;padding:4px 10px;font-size:14px;min-height:44px}.tools button[aria-pressed=true]{background:#101a40;color:#fff}
+.tools{position:absolute;right:8px;top:62px;display:grid;gap:6px}.tools button{background:#fffffff0;color:#101a40;border:2px solid #101a40;padding:4px 10px;font-size:14px;min-height:44px}.tools button[aria-pressed=true]{background:#101a40;color:#fff}.refs .tools{display:none}
 .pop{position:absolute;left:50%;top:40%;translate:-50% -50%;font:800 64px/1 "Barlow Condensed",sans-serif;color:#fff;-webkit-text-stroke:10px #101a40;paint-order:stroke fill;pointer-events:none;opacity:0;white-space:nowrap}
 .pop.on{animation:pop 1.5s ease-out}@keyframes pop{0%{opacity:0;scale:.4}14%{opacity:1;scale:1.12}24%{scale:1}75%{opacity:1}100%{opacity:0}}
 main{overflow-y:auto;padding:14px 16px calc(24px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
@@ -50,7 +50,7 @@ section{display:grid;gap:14px;max-width:760px;margin:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{display:grid;gap:3px;font-size:14px;color:var(--dim)}.two select,.two input{color:var(--ink)}
 </style>
 <div class="app">
-<header><h1>AHS Tiger Wrestling</h1><nav role="tablist" aria-label="Mode"><button id="t-lab" role="tab" aria-selected="true">Technique</button><button id="t-match" role="tab" aria-selected="false">Match</button><button id="t-plan" role="tab" aria-selected="false">Game plan</button></nav><a class="fb" id="fbTop" hidden href="#">Feedback</a></header>
+<header><h1>AHS Tiger Wrestling</h1><nav role="tablist" aria-label="Mode"><button id="t-lab" role="tab" aria-selected="true">Technique</button><button id="t-match" role="tab" aria-selected="false">Match</button><button id="t-scoring" role="tab" aria-selected="false">Scoring</button><button id="t-plan" role="tab" aria-selected="false" hidden>Game plan</button></nav><a class="fb" id="fbTop" hidden href="#">Feedback</a></header>
 <div id="stage"><div class="score" id="score"></div>
 <div class="score teams" id="teams" hidden><label class="who pick"><i id="swA"></i><span><small>Shown by</small><span id="nmA"></span></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg><select id="labA" aria-label="Shown by"></select></label><label class="who pick r"><i id="swB"></i><span><small>Against</small><span id="nmB"></span></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg><select id="labB" aria-label="Against"></select></label></div>
 <div class="tools"><button id="balB" aria-pressed="true">Balance</button><button id="camB">Camera</button><button id="slowB" aria-pressed="true">Slow</button></div><div class="pop" id="pop"></div><div class="cap"><p id="cap" aria-live="polite">Loading the 3D mat…</p></div></div>
@@ -88,6 +88,23 @@ dl{margin:0;display:grid;gap:10px}dt{font-weight:700}dd{margin:0}
  <div class="row"><button id="mGo" class="go">Start match</button><button id="mAuto">Watch it play out</button><span class="dim" id="mInfo"></span></div>
  <div class="en" id="en"></div>
  <div id="ask"></div><div id="why"></div><ol class="log" id="log"></ol>
+</section>
+<style>
+.band{display:flex;gap:8px}.band button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px}.band i{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}.band button[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+.pt{display:grid;grid-template-columns:64px minmax(0,1fr);gap:2px 14px;background:var(--soft);border:2px solid transparent;border-radius:14px;padding:12px 14px 14px}.pt.on{border-color:var(--blue)}.pt>b{font:800 46px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--blue);grid-row:1/9;text-align:center}.pt>b small{display:block;font:600 13px/1.2 Barlow,system-ui,sans-serif;color:var(--dim)}
+.pt p{line-height:1.4}.pt .sg{margin-top:6px}.pt .row{margin-top:10px}.pt .row button{background:var(--bg)}.pt .row button.go{background:var(--btn)}#scoring{gap:12px}#scoring>h3{margin-top:12px;font-size:24px}
+.pen{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding:0;list-style:none}.pen li{background:var(--bg);border-radius:8px;padding:4px 10px;font-size:15px}.pen b{display:block;font-size:17px}
+.win{display:grid;gap:8px;margin:0;padding:0;list-style:none}.win li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:center;background:var(--soft);border-radius:12px;padding:10px 14px}.win b{font-size:17px}.win span{color:var(--dim);font-size:15px;grid-column:1}.win em{grid-row:1/3;grid-column:2;font:800 30px/1 "Barlow Condensed","Arial Narrow",sans-serif;font-style:normal;color:var(--blue);text-align:center}.win em small{display:block;font:600 13px/1.2 Barlow,system-ui,sans-serif;color:var(--dim)}
+</style>
+<section id="scoring" hidden>
+ <div><h2>Scoring</h2><p>The referee holds up fingers for the points. The wristband on the raised arm shows who gets them.</p></div>
+ <div class="band" role="group" aria-label="Who the points go to"><button id="sideG" aria-pressed="true"><i style="background:#16a34a"></i>Green scores</button><button id="sideR" aria-pressed="false"><i style="background:#e01f2f"></i>Red scores</button></div>
+ <h3>Ways to score</h3><div id="ptsA" style="display:grid;gap:10px"></div>
+ <h3>Points from penalties</h3><p>When a wrestler breaks a rule, the points go to the other wrestler.</p><div id="ptsB" style="display:grid;gap:10px"></div>
+ <h3>No points</h3><div id="ptsC" style="display:grid;gap:10px"></div>
+ <h3>How a match is won</h3><p>In a dual meet, each win also earns points for the team.</p>
+ <ul class="win"><li><b>Fall (pin)</b><span>Both shoulders held down for 2 seconds</span><em>6<small>team</small></em></li><li><b>Forfeit, default or disqualification</b><span>The other wrestler can't start, can't go on, or is removed</span><em>6<small>team</small></em></li><li><b>Technical fall</b><span>A lead of 15 points or more ends the match</span><em>5<small>team</small></em></li><li><b>Major decision</b><span>Win by 8 to 14 points</span><em>4<small>team</small></em></li><li><b>Decision</b><span>Win by 1 to 7 points</span><em>3<small>team</small></em></li></ul>
+ <p class="dim">These are high school folkstyle rules. College, freestyle and youth events score some things differently. The drawings here are simplified. For every signal, see the <a href="https://a-us.storyblok.com/f/1022696/x/89f0be4bed/2026-27_nfhs_wrestling_officials_signals.pdf" style="color:var(--blue)">official 2026–27 NFHS chart</a>.</p>
 </section>
 <style>
 .sl{display:grid;grid-template-columns:minmax(0,8.5em) 1fr 32px;gap:10px;align-items:center;font-weight:600;font-size:15px}.sl b{text-align:right;font-variant-numeric:tabular-nums}

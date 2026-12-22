@@ -3,6 +3,6 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 { cat src/head.html
-  for f in engine poses moves view app; do echo "<script>"; cat "src/$f.js"; echo "</script>"; done
+  for f in engine poses moves view referee app; do echo "<script>"; cat "src/$f.js"; echo "</script>"; done
   echo "</body></html>"
 } > index.html

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AHS Tiger Wrestling simulator</title>
-<meta name="claude:search" content="A 3D folkstyle wrestling simulator styled for Analy High (AHS) Tiger Wrestling, with nine other Northern California schools in their colors. Step through 12 techniques, switch key details off to see the counter, wrestle a full match with high school scoring, and test tournament game plans over thousands of simulated matches. Royal blue, white and red. Also: wrestling game, technique trainer, match strategy lab.">
+<meta name="claude:search" content="A 3D folkstyle wrestling simulator styled for Analy High (AHS) Tiger Wrestling, with nine other Northern California schools in their colors. Step through 12 techniques, switch key details off to see the counter, wrestle a full match with high school scoring, and learn how every point is scored from a 3D referee who shows the hand signals. Royal blue, white and red. Also: wrestling game, technique trainer, scoring and referee signals guide.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0d1538);--ink:light-dark(#101a40,#f4f6ff);--dim:light-dark(#515a7d,#b8c2e8);--line:light-dark(#d5dbee,#33427f);--soft:light-dark(#eef2fc,#1a2554);--blue:light-dark(#1f45c4,#93a9ff);--red:light-dark(#d92a1c,#ff8274);--good:light-dark(#0b7a45,#63d99a);--stage:light-dark(#c91f2e,#7d1220);--ray:light-dark(#d8323f,#8f1b2a);--btn:#c91f2e}
@@ -41,7 +41,7 @@ h2.pick{display:inline-flex;align-items:center;gap:12px;min-height:44px;max-widt
 .cap{position:absolute;left:8px;right:8px;bottom:8px;pointer-events:none;display:flex;justify-content:center}
 .cap p{background:#fff;color:#101a40;border:2.5px solid #101a40;border-radius:12px;padding:6px 14px;font-weight:600;max-width:560px;text-align:center;line-height:1.3}
 .cap p:empty{display:none}
-.tools{position:absolute;right:8px;top:62px;display:grid;gap:6px}.tools button{background:#fffffff0;color:#101a40;border:2px solid #101a40;padding:4px 10px;font-size:14px;min-height:44px}.tools button[aria-pressed=true]{background:#101a40;color:#fff}
+.tools{position:absolute;right:8px;top:62px;display:grid;gap:6px}.tools button{background:#fffffff0;color:#101a40;border:2px solid #101a40;padding:4px 10px;font-size:14px;min-height:44px}.tools button[aria-pressed=true]{background:#101a40;color:#fff}.refs .tools{display:none}
 .pop{position:absolute;left:50%;top:40%;translate:-50% -50%;font:800 64px/1 "Barlow Condensed",sans-serif;color:#fff;-webkit-text-stroke:10px #101a40;paint-order:stroke fill;pointer-events:none;opacity:0;white-space:nowrap}
 .pop.on{animation:pop 1.5s ease-out}@keyframes pop{0%{opacity:0;scale:.4}14%{opacity:1;scale:1.12}24%{scale:1}75%{opacity:1}100%{opacity:0}}
 main{overflow-y:auto;padding:14px 16px calc(24px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
@@ -50,7 +50,7 @@ section{display:grid;gap:14px;max-width:760px;margin:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{display:grid;gap:3px;font-size:14px;color:var(--dim)}.two select,.two input{color:var(--ink)}
 </style>
 <div class="app">
-<header><h1>AHS Tiger Wrestling</h1><nav role="tablist" aria-label="Mode"><button id="t-lab" role="tab" aria-selected="true">Technique</button><button id="t-match" role="tab" aria-selected="false">Match</button><button id="t-plan" role="tab" aria-selected="false">Game plan</button></nav><a class="fb" id="fbTop" hidden href="#">Feedback</a></header>
+<header><h1>AHS Tiger Wrestling</h1><nav role="tablist" aria-label="Mode"><button id="t-lab" role="tab" aria-selected="true">Technique</button><button id="t-match" role="tab" aria-selected="false">Match</button><button id="t-scoring" role="tab" aria-selected="false">Scoring</button><button id="t-plan" role="tab" aria-selected="false" hidden>Game plan</button></nav><a class="fb" id="fbTop" hidden href="#">Feedback</a></header>
 <div id="stage"><div class="score" id="score"></div>
 <div class="score teams" id="teams" hidden><label class="who pick"><i id="swA"></i><span><small>Shown by</small><span id="nmA"></span></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg><select id="labA" aria-label="Shown by"></select></label><label class="who pick r"><i id="swB"></i><span><small>Against</small><span id="nmB"></span></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg><select id="labB" aria-label="Against"></select></label></div>
 <div class="tools"><button id="balB" aria-pressed="true">Balance</button><button id="camB">Camera</button><button id="slowB" aria-pressed="true">Slow</button></div><div class="pop" id="pop"></div><div class="cap"><p id="cap" aria-live="polite">Loading the 3D mat…</p></div></div>
@@ -88,6 +88,23 @@ dl{margin:0;display:grid;gap:10px}dt{font-weight:700}dd{margin:0}
  <div class="row"><button id="mGo" class="go">Start match</button><button id="mAuto">Watch it play out</button><span class="dim" id="mInfo"></span></div>
  <div class="en" id="en"></div>
  <div id="ask"></div><div id="why"></div><ol class="log" id="log"></ol>
+</section>
+<style>
+.band{display:flex;gap:8px}.band button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px}.band i{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}.band button[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}
+.pt{display:grid;grid-template-columns:64px minmax(0,1fr);gap:2px 14px;background:var(--soft);border:2px solid transparent;border-radius:14px;padding:12px 14px 14px}.pt.on{border-color:var(--blue)}.pt>b{font:800 46px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:var(--blue);grid-row:1/9;text-align:center}.pt>b small{display:block;font:600 13px/1.2 Barlow,system-ui,sans-serif;color:var(--dim)}
+.pt p{line-height:1.4}.pt .sg{margin-top:6px}.pt .row{margin-top:10px}.pt .row button{background:var(--bg)}.pt .row button.go{background:var(--btn)}#scoring{gap:12px}#scoring>h3{margin-top:12px;font-size:24px}
+.pen{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding:0;list-style:none}.pen li{background:var(--bg);border-radius:8px;padding:4px 10px;font-size:15px}.pen b{display:block;font-size:17px}
+.win{display:grid;gap:8px;margin:0;padding:0;list-style:none}.win li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 14px;align-items:center;background:var(--soft);border-radius:12px;padding:10px 14px}.win b{font-size:17px}.win span{color:var(--dim);font-size:15px;grid-column:1}.win em{grid-row:1/3;grid-column:2;font:800 30px/1 "Barlow Condensed","Arial Narrow",sans-serif;font-style:normal;color:var(--blue);text-align:center}.win em small{display:block;font:600 13px/1.2 Barlow,system-ui,sans-serif;color:var(--dim)}
+</style>
+<section id="scoring" hidden>
+ <div><h2>Scoring</h2><p>The referee holds up fingers for the points. The wristband on the raised arm shows who gets them.</p></div>
+ <div class="band" role="group" aria-label="Who the points go to"><button id="sideG" aria-pressed="true"><i style="background:#16a34a"></i>Green scores</button><button id="sideR" aria-pressed="false"><i style="background:#e01f2f"></i>Red scores</button></div>
+ <h3>Ways to score</h3><div id="ptsA" style="display:grid;gap:10px"></div>
+ <h3>Points from penalties</h3><p>When a wrestler breaks a rule, the points go to the other wrestler.</p><div id="ptsB" style="display:grid;gap:10px"></div>
+ <h3>No points</h3><div id="ptsC" style="display:grid;gap:10px"></div>
+ <h3>How a match is won</h3><p>In a dual meet, each win also earns points for the team.</p>
+ <ul class="win"><li><b>Fall (pin)</b><span>Both shoulders held down for 2 seconds</span><em>6<small>team</small></em></li><li><b>Forfeit, default or disqualification</b><span>The other wrestler can't start, can't go on, or is removed</span><em>6<small>team</small></em></li><li><b>Technical fall</b><span>A lead of 15 points or more ends the match</span><em>5<small>team</small></em></li><li><b>Major decision</b><span>Win by 8 to 14 points</span><em>4<small>team</small></em></li><li><b>Decision</b><span>Win by 1 to 7 points</span><em>3<small>team</small></em></li></ul>
+ <p class="dim">These are high school folkstyle rules. College, freestyle and youth events score some things differently. The drawings here are simplified. For every signal, see the <a href="https://a-us.storyblok.com/f/1022696/x/89f0be4bed/2026-27_nfhs_wrestling_officials_signals.pdf" style="color:var(--blue)">official 2026–27 NFHS chart</a>.</p>
 </section>
 <style>
 .sl{display:grid;grid-template-columns:minmax(0,8.5em) 1fr 32px;gap:10px;align-items:center;font-weight:600;font-size:15px}.sl b{text-align:right;font-variant-numeric:tabular-nums}
@@ -510,18 +527,18 @@ function balance(J){
 
 class Fighter{
  constructor(scene,sc,id){this.g=new THREE.Group();scene.add(this.g);this.set(sc,id)}
- set(sc,id){
-  const R=this.R={...ROSTER[id],...SCHOOLS[sc]};this.sc=sc;this.id=id;this.g.traverse(o=>{if(o.geometry)o.geometry.dispose()});this.g.clear();
+ set(sc,id,own){
+  const R=this.R=own||{...ROSTER[id],...SCHOOLS[sc]};this.sc=sc;this.id=id;this.g.traverse(o=>{if(o.geometry)o.geometry.dispose()});this.g.clear();
   const mat=c=>new THREE.MeshToonMaterial({color:c,gradientMap:GRAD}),skin=mat(R.skin),suit=mat(R.suit),trim=mat(R.trim),shoe=mat(R.trim==='#ffffff'?R.suit:R.trim),hair=mat(R.hairC),dark=mat('#1b1420');
-  const mesh=(g,m,par=this.g,line=true)=>{const o=new THREE.Mesh(g,m);o.castShadow=true;par.add(o);if(line)o.add(new THREE.Mesh(g,INK));return o};
+  const mesh=(g,m,par=this.g,line=true)=>{const o=new THREE.Mesh(g,m);o.castShadow=true;par.add(o);if(line)o.add(new THREE.Mesh(g,INK));return o};this.kit={mesh,skin};const leg=R.ref?mat('#17171c'):skin,sleeve=R.ref?mat('#f4f4f6'):skin;
   const b=R.b,h=R.h,lathe=(L,rs)=>{const pts=[new THREE.Vector2(.001,-rs[0]*.7)];rs.forEach((r,i)=>pts.push(new THREE.Vector2(r*b,L*i/(rs.length-1))));pts.push(new THREE.Vector2(.001,L+rs[rs.length-1]*.7));return new THREE.LatheGeometry(pts,14)};
   const ball=(x,y,z)=>{const g=new THREE.SphereGeometry(1,16,12);g.scale(x,y,z);return g};
   this.seg={};this.ball={};
   const G={ua:lathe(LEN.ua*h,[.062,.068,.064,.054,.048]),fa:lathe((LEN.fa-.06)*h,[.048,.055,.05,.04,.034]),th:lathe(LEN.th*h,[.09,.1,.096,.083,.068,.06]),sh:lathe(LEN.sh*h,[.056,.068,.07,.056,.042,.036]),short:lathe(LEN.th*h*.52,[.097,.107,.105,.1])};
   for(const s of['l','r']){
-   this.seg['ua'+s]=mesh(G.ua,skin);this.seg['fa'+s]=mesh(G.fa,skin);this.seg['th'+s]=mesh(G.th,skin);this.seg['sh'+s]=mesh(G.sh,skin);this.seg['st'+s]=mesh(G.short,suit);
+   this.seg['ua'+s]=mesh(G.ua,sleeve);this.seg['fa'+s]=mesh(G.fa,skin);this.seg['th'+s]=mesh(G.th,leg);this.seg['sh'+s]=mesh(G.sh,leg);this.seg['st'+s]=mesh(G.short,suit);
    const hem=mesh(new THREE.TorusGeometry(.099*b,.009,6,18),trim,this.seg['st'+s],false);hem.rotation.x=Math.PI/2;hem.position.y=LEN.th*h*.51;
-   this.ball['s'+s]=mesh(ball(.078*b,.078*b,.078*b),skin);this.ball['e'+s]=mesh(ball(.05*b,.05*b,.05*b),skin);
+   this.ball['s'+s]=mesh(ball(.078*b,.078*b,.078*b),sleeve);this.ball['e'+s]=mesh(ball(.05*b,.05*b,.05*b),skin);
    this.ball['k'+s]=mesh(ball(.07*b,.07*b,.07*b),R.id==='x'?skin:dark);this.ball['h'+s]=mesh(ball(.102*b,.1*b,.105*b),suit);
    const hand=new THREE.Group();this.g.add(hand);const pm=mesh(ball(.042,.055,.026),skin,hand);pm.position.y=.03;const fi=mesh(ball(.036,.042,.024),skin,hand);fi.position.set(0,.078,.014);const th=mesh(ball(.015,.034,.015),skin,hand);th.position.set(s==='l'?.042:-.042,.035,.012);this['hand'+s]=hand;
    const ft=new THREE.Group();this.g.add(ft);const so=mesh(ball(.05,.045,.125),shoe,ft);so.position.set(0,-.028,.055);const an=mesh(ball(.047,.075,.052),shoe,ft);an.position.set(0,.025,0);const sl=mesh(new THREE.BoxGeometry(.085,.018,.22),mat('#ffffff'),ft,false);sl.position.set(0,-.066,.055);this['foot'+s]=ft}
@@ -537,10 +554,10 @@ class Fighter{
   const nose=mesh(ball(.016,.024,.022),skin,H,false);nose.position.set(0,-.012,.107);
   const mouth=mesh(ball(.028,.006,.01),dark,H,false);mouth.position.set(0,-.066,.096);
   for(const k of[-1,1]){const e=mesh(ball(.02,.014,.01),mat('#ffffff'),H,false);e.position.set(k*.036,.018,.096);e.rotation.z=k*.18;const pu=mesh(ball(.008,.009,.006),dark,H,false);pu.position.set(k*.034,.017,.105);
-   const br=mesh(new THREE.BoxGeometry(.044,.01,.012),R.mask?mat(R.mask):hair,H,false);br.position.set(k*.037,.044,.1);br.rotation.z=k*.22;
-   const ear=mesh(new THREE.CylinderGeometry(.04,.045,.03,16),trim,H);ear.rotation.z=Math.PI/2;ear.position.set(k*.098,.0,0);const er=mesh(new THREE.CylinderGeometry(.02,.02,.034,12),suit,H,false);er.rotation.z=Math.PI/2;er.position.set(k*.101,0,0)}
+   const br=mesh(new THREE.BoxGeometry(.044,.01,.012),R.mask?mat(R.mask):hair,H,false);br.position.set(k*.037,.044,.1);br.rotation.z=R.ref?-k*.06:k*.22;
+   if(!R.ref){const ear=mesh(new THREE.CylinderGeometry(.04,.045,.03,16),trim,H);ear.rotation.z=Math.PI/2;ear.position.set(k*.098,.0,0);const er=mesh(new THREE.CylinderGeometry(.02,.02,.034,12),suit,H,false);er.rotation.z=Math.PI/2;er.position.set(k*.101,0,0)}}
   if(R.mask){const g=new THREE.SphereGeometry(1,22,6,0,Math.PI*2,1.18,.48);g.scale(.097,.121,.109);mesh(g,mat(R.mask),H,false)}
-  for(const z of[.045,-.03]){const st=mesh(new THREE.TorusGeometry(.106,.009,6,24,Math.PI),trim,H,false);st.position.set(0,.008,z*.6);st.scale.y=1.12}
+  if(!R.ref)for(const z of[.045,-.03]){const st=mesh(new THREE.TorusGeometry(.106,.009,6,24,Math.PI),trim,H,false);st.position.set(0,.008,z*.6);st.scale.y=1.12}
   const cap=(t=1.05)=>{const g=new THREE.SphereGeometry(1,20,10,0,Math.PI*2,0,t);g.scale(.099,.123,.113);const c=mesh(g,hair,H,false);c.rotation.x=-.28;return c};
   if(R.hair!=='none')cap(R.hair==='beard'?.9:1.2);
   if(R.hair==='spikes')for(let i=0;i<5;i++){const c=mesh(new THREE.ConeGeometry(.032,.1,8),hair,H);c.position.set(0,.115-.018*Math.abs(i-1.5),.06-.042*i);c.rotation.x=.35-.4*i}
@@ -575,6 +592,7 @@ const _m=new THREE.Matrix4?new THREE.Matrix4():0;
 function basis(o,up,fwd){const y=up.clone().normalize(),z=fwd.clone().addScaledVector(y,-fwd.dot(y));if(z.lengthSq()<1e-5)z.set(y.y,-y.x,.01);z.normalize();const x=new V3().crossVectors(y,z);_m.makeBasis(x,y,z);o.quaternion.setFromRotationMatrix(_m)}
 function paint(R){
  const c=document.createElement('canvas');c.width=1024;c.height=512;const g=c.getContext('2d'),X=q=>q*1024,Yy=q=>(1-q)*512;
+ if(R.ref){g.fillStyle='#f4f4f6';g.fillRect(0,0,1024,512);g.fillStyle='#17171c';for(let i=0;i<16;i++)g.fillRect(i*64+16,0,32,512);g.fillRect(0,0,1024,26);return c}
  g.fillStyle=R.skin;g.fillRect(0,0,1024,512);g.fillStyle=R.suit;g.fillRect(0,Yy(.62),1024,512);
  // straps: front centre u=.5, back centre u=0/1
  const strap=(cx,neck,w)=>{g.fillStyle=R.suit;g.beginPath();g.moveTo(X(cx-w),Yy(.62));g.quadraticCurveTo(X(cx-w*.72),Yy(.74),X(cx-w*.8),Yy(1));g.lineTo(X(cx-neck),Yy(1));g.quadraticCurveTo(X(cx-neck),Yy(.8),X(cx),Yy(.77));g.quadraticCurveTo(X(cx+neck),Yy(.8),X(cx+neck),Yy(1));g.lineTo(X(cx+w*.8),Yy(1));g.quadraticCurveTo(X(cx+w*.72),Yy(.74),X(cx+w),Yy(.62));g.fill();g.strokeStyle=R.trim;g.lineWidth=9;g.stroke()};
@@ -633,6 +651,7 @@ class Stage{
  pose(){const K=this.keys;if(!K)return;let i=0;while(i<K.length-2&&K[i+1].t<=this.t)i++;const a=K[i],b=K[Math.min(i+1,K.length-1)],s=b.t>a.t?Math.min(1,Math.max(0,(this.t-a.t)/(b.t-a.t))):1,e=s*s*(3-2*s);
   this.cur=[0,1].map(k=>lerpW(a.w[k],b.w[k],e));const st=s>.35?b.i:a.i;if(st!==this.stepI&&st>=0){this.stepI=st;this.onStep&&this.onStep(st,(s>.35?b:a).cap)}}
  tick(dt){
+  if(this.md==='ref'){this.dirty=0;return this.drawRef(dt)}
   if(this.play&&this.keys){this.t+=dt*this.speed;if(this.t>=this.len){this.t=this.len;this.play=false;this.pose();if(!this.ended){this.ended=true;this.onEnd&&this.onEnd()}}else this.pose();this.dirty=1}
   this.br=(this.br||0)+dt;if(!this.cur)return;const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!this.dirty&&calm)return;this.dirty=0;this.draw(calm?0:Math.sin(this.br*3)*.006)}
  draw(br=0){
@@ -649,25 +668,96 @@ class Stage{
 }
 </script>
 <script>
+// ---- Referee and hand signals ------------------------------------------------
+// Red wristband on the left, green on the right. The raised arm shows who scored.
+const REF={ref:1,h:1.02,b:1,skin:'#c98d62',hair:'short',hairC:'#2a1a12',suit:'#17171c',trim:'#17171c'};
+// Which digits are out: index, middle, ring, little, thumb. Thumb: 0 tucked, 1 out, 2 straight up from a fist.
+const HANDS={one:[1,0,0,0,0],two:[1,1,0,0,0],three:[1,1,1,0,0],four:[1,1,1,1,0],open:[1,1,1,1,1],fist:[0,0,0,0,0],thumb:[0,0,0,0,2],ok:'ok',cee:'cee'};
+class Referee extends Fighter{
+ constructor(scene){super(scene,'ref','ref');this.g.visible=false}
+ set(){super.set('ref','ref',REF);const {mesh,skin}=this.kit;this.hand={};
+  const ell=(x,y,z)=>{const g=new THREE.SphereGeometry(1,12,10);g.scale(x,y,z);return g},add=(g,x,y,z,to,rz=0,rx=0)=>{const m=mesh(g,skin,to);m.position.set(x,y,z);m.rotation.set(rx,0,rz);return m};
+  for(const s of['l','r']){
+   this['hand'+s].visible=false;const G=new THREE.Group(),t=s==='r'?1:-1;this.g.add(G);G.scale.setScalar(1.6);
+   add(ell(.04,.046,.018),0,.04,0,G);const part=n=>{const p=new THREE.Group();G.add(p);return this.hand[s+n]=p};
+   [[.027,.043],[.009,.048],[-.009,.045],[-.027,.036]].forEach(([x,L],i)=>{add(ell(.0098,L,.0098),x*t*1.12,.08+L*.8,0,part('out'+i),-x*t*3);add(ell(.0112,.017,.02),x*t,.084,.014,part('in'+i))});
+   add(ell(.0105,.03,.011),-.004*t,.05,.026,part('th0'),t*1.15);add(ell(.011,.036,.011),.052*t,.052,.006,part('th1'),-t*.75);add(ell(.012,.036,.012),.055*t,.05,.006,part('th2'),t*1.571);
+   const ok=part('ok'),ring=mesh(new THREE.TorusGeometry(.024,.0095,8,20),skin,ok);ring.position.set(.044*t,.088,.012);
+   const c=part('cee');for(let i=0;i<=12;i++){const a=3.45-i*.26;for(const x of[-.018,0,.018])add(ell(.0105,.0125,.0125),x,.098+.042*Math.sin(a),.05+.05*Math.cos(a),c)}
+   for(let i=0;i<=5;i++){const a=3.5+i*.27;add(ell(.0115,.0125,.0125),0,.075+.042*Math.sin(a),.05+.05*Math.cos(a),c)}
+   const band=mesh(new THREE.CylinderGeometry(.049,.047,.06,18),new THREE.MeshToonMaterial({color:s==='l'?'#e01f2f':'#16a34a',gradientMap:GRAD}),this.seg['fa'+s]);band.position.y=.17;
+   this.hand[s]=G}
+ }
+ shape(s,n){const d=HANDS[n],h=this.hand,ok=d==='ok',cee=d==='cee',v=ok?[0,1,1,1,9]:cee?null:d;
+  for(let i=0;i<4;i++){h[s+'out'+i].visible=!!(v&&v[i]);h[s+'in'+i].visible=!!(v&&!v[i]&&!(ok&&i===0))}
+  for(const k of[0,1,2])h[s+'th'+k].visible=!!(v&&v[4]===k);h[s+'ok'].visible=ok;h[s+'cee'].visible=cee}
+ // k: body points plus L and R hands {at, up, palm, hand, turn}
+ show(k,t){this.apply({...k,hl:k.L.at,hr:k.R.at});
+  for(const [s,H]of[['l',k.L],['r',k.R]]){const G=this.hand[s],a=H.turn?Math.sin(t*2.2)*.5:0,q=H.palm,p=[q[0]*Math.cos(a)+q[2]*Math.sin(a),q[1],q[2]*Math.cos(a)-q[0]*Math.sin(a)];
+   const w=this.J['w'+s];G.position.copy(w).addScaledVector(w.clone().sub(this.J['e'+s]).normalize(),-.055);basis(G,v(H.up),v(p));this.shape(s,H.hand)}}
+}
+const mixH=(a,b,t)=>({at:lerp3(a.at,b.at,t),up:lerp3(a.up,b.up,t),palm:lerp3(a.palm,b.palm,t),hand:t<.45?a.hand:b.hand,turn:t>=1&&b.turn});
+const mixK=(a,b,t)=>{const o={L:mixH(a.L,b.L,t),R:mixH(a.R,b.R,t)};for(const k of['p','c','f','fl','fr','el','er','kl','kr','hd'])o[k]=a[k]&&b[k]?lerp3(a[k],b[k],t):t<.5?a[k]:b[k];for(const k in o)if(!o[k])delete o[k];return o};
+// Poses are written for the right arm (green). Red mirrors them.
+const RS={p:[0,.97,0],c:[0,1.47,.01],f:[0,0,1],fl:[.17,.08,.02],fr:[-.17,.08,.02],hd:[0,1,.06]};
+const down=x=>({at:[x*.27,.95,.06],up:[0,-1,.05],palm:[-x,0,.2],hand:'open'}),stand=(R,L,o={})=>({...RS,el:[.7,-.5,-.5],er:[-.7,-.5,-.5],R:R||down(-1),L:L||down(1),...o});
+const high=(hand,turn=1)=>stand({at:[-.3,1.95,.1],up:[-.04,1,0],palm:[0,0,1],hand,turn},null,{er:[-1,.1,-.3]});
+const kneel=y=>({p:[.05,.42,-.25],c:[-.02,.72,.14],f:[0,-.7,.7],fl:[.2,.07,-.62],fr:[-.16,.07,-.62],kl:[0,-.6,1],kr:[0,-.6,1],hd:[0,.75,.65],el:[1,0,-.3],er:[-1,.4,-.2],R:{at:[-.26,y,.5],up:[0,y>.2?.25:-.12,1],palm:[0,-1,0],hand:'open'},L:{at:[.26,.1,.42],up:[0,-.2,1],palm:[0,-1,0],hand:'open'}});
+const chest=stand({at:[-.02,1.32,.34],up:[1,.15,.1],palm:[0,0,-1],hand:'open'}),swipe=stand({at:[-.5,1.66,.26],up:[-.7,.72,.1],palm:[0,.1,1],hand:'open'});
+const far=stand({at:[.03,1.42,.25],up:[1,.25,-.1],palm:[0,0,-1],hand:'open'});
+const flipK=k=>{const m=q=>q&&[-q[0],q[1],q[2]],H=h=>({...h,at:m(h.at),up:m(h.up),palm:m(h.palm)}),o={...k,L:H(k.R),R:H(k.L)};for(const n of['p','c','f','hd'])if(k[n])o[n]=m(k[n]);for(const [a,b]of[['fl','fr'],['el','er'],['kl','kr']]){o[a]=m(k[b]);o[b]=m(k[a]);if(!o[a])delete o[a];if(!o[b])delete o[b]}return o};
+const SIGNAL={ // [pose, seconds, caption]
+ takedown:[[high('three'),9,'Three fingers, arm high overhead. Takedown, 3 points.']],
+ reversal:[[high('two'),9,'Two fingers, arm high overhead. Reversal, 2 points.']],
+ escape:[[high('one'),9,'One finger, arm high overhead. Escape, 1 point.']],
+ near2:[[chest,.35,'The arm swings out from the chest once for each second.'],[swipe,.5,null],[chest,.35,null],[swipe,.6,null],[high('two'),2.4,'Two seconds: two fingers.'],[far,9,'Then the hand comes across to the far shoulder. Near fall.']],
+ near3:[[chest,.35,'The arm swings out from the chest once for each second.'],[swipe,.5,null],[chest,.35,null],[swipe,.5,null],[chest,.35,null],[swipe,.6,null],[high('ok'),2.6,'Three seconds: three fingers, shaped like an OK sign.'],[far,9,'Then the hand comes across to the far shoulder. Near fall.']],
+ near4:[[chest,.35,'The arm swings out from the chest once for each second.'],[swipe,.5,null],[chest,.35,null],[swipe,.5,null],[chest,.35,null],[swipe,.5,null],[chest,.35,null],[swipe,.6,null],[high('four'),2.4,'Four seconds: four fingers.'],[far,9,'Then the hand comes across to the far shoulder. Near fall.']],
+ fall:[[kneel(.42),.9,'The referee gets down low to see both shoulders.'],[kneel(.07),9,'A slap on the mat. That is a pin, and the match is over.']],
+ stalling:[[stand({at:[-.4,1.62,.14],up:[.05,1,0],palm:[.4,0,1],hand:'fist'},null,{er:[-1,-.6,-.1]}),9,'A raised fist on the side of the wrestler who is stalling.']],
+ locked:[[stand({at:[-.1,1.24,.34],up:[1,.1,0],palm:[0,0,-1],hand:'fist'},{at:[.1,1.27,.36],up:[-1,.1,0],palm:[0,0,-1],hand:'fist'}),2.6,'Hands clasped together in front.'],[high('one'),9,'Then one finger: 1 point to the other wrestler.']],
+ illegal:[[high('one'),9,'After the illegal hold signal, one finger: 1 point to the other wrestler.']],
+ caution:[[stand({at:[-.36,1.6,.2],up:[0,1,0],palm:[1,0,0],hand:'cee'},null,{er:[-1,-.6,-.1]}),9,'A hand in the shape of a C, on the side of the wrestler who moved early.']],
+ stalemate:[[stand({at:[-.12,1.3,.2],up:[1,0,.05],palm:[0,0,-1],hand:'thumb'},{at:[.12,1.3,.2],up:[-1,0,.05],palm:[0,0,-1],hand:'thumb'}),9,'Both fists together at the chest, thumbs up. No points.']]
+};
+// What the wrestlers do, before the referee signals it: poses, and who is listed first (0 is the scorer).
+const ACTION={takedown:[['neutral','dl1','dl2','dl3','dl4','top'],0],reversal:[['top','sw1','sw2','top~'],1],escape:[['top','su1','su2','su3','neutral'],1],near2:[['flat','hn1','hn2','pin'],0],near3:[['flat','hn1','hn2','pin'],0],near4:[['flat','hn1','hn2','pin'],0],fall:[['cr1','cr2','cr3'],0]};
+Object.assign(Stage.prototype,{
+ signal(id,red,onCap){if(!this.ref)this.ref=new Referee(this.S);const s=SIGNAL[id].map(([k,d,c])=>[red?flipK(k):k,d,c]);this.sig={s,i:0,t:0,from:this.sigK||stand(),onCap};this.play=false;this.mode('ref');onCap(s[0][2])},
+ mode(m){if(this.md===m)return;this.md=m;const r=m==='ref';for(const f of this.F)f.g.visible=!r;for(const b of this.B)b.g.visible=!r&&this.showB;if(this.ref)this.ref.g.visible=r;if(r){this.yaw=0;this.pit=.04;this.dist=1}else{this.yaw=.42;this.pit=.27;this.dist=1;this.snapCam=1;this.sigK=null}this.dirty=1},
+ drawRef(dt){const g=this.sig,[k,d]=g.s[g.i],T=.38;g.t+=dt;this.sigT=(this.sigT||0)+dt;const u=Math.min(1,g.t/T);this.sigK=mixK(g.from,k,u*u*(3-2*u));
+  if(g.t>T+d&&g.i<g.s.length-1){g.from=this.sigK;g.i++;g.t=0;if(g.s[g.i][2])g.onCap(g.s[g.i][2])}
+  this.ref.show(this.sigK,matchMedia('(prefers-reduced-motion:reduce)').matches?0:this.sigT);
+  const low=this.sigK.p[1]<.7,asp=this.cam.aspect,D=(low?3.1:2.4)*this.dist*Math.max(1,.95/asp),y=low?.5:1.62,c=Math.cos(this.pit);
+  this.refY=this.refY===undefined?y:this.refY+(y-this.refY)*.12;this.refD=this.refD===undefined?D:this.refD+(D-this.refD)*.12;const e=low?Math.max(this.pit,.3):this.pit;
+  this.cam.position.set(this.refD*Math.cos(e)*Math.sin(this.yaw),this.refY+this.refD*Math.sin(e),this.refD*Math.cos(e)*Math.cos(this.yaw));this.cam.lookAt(0,this.refY,0);
+  this.L.position.set(1.6,4.5,3.4);this.L.target.position.set(0,1,0);this.R.render(this.S,this.cam)}
+});
+</script>
+<script>
 // ---- App -------------------------------------------------------------------
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pc=p=>Math.round(p*100)+'%';
+// Game plan is turned off for now. Set PLAN to true to bring it back.
+const PLAN=false;
 const KEY='ahs-tigers-v1',FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLScLxQHT_LSA72MSiEukXCu0NXekb3ZiIMYEHmtw9rsor-xa4Q/viewform',hot=window.claude?.hot;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(me))}catch(e){}};
 const fresh=(id,sc='analy',name)=>({id,sc,name:name||SCHOOLS[sc].name,s:{...ROSTER[id].s},plan:{...ROSTER[id].plan}});
+const TABS=['lab','match','scoring',...(PLAN?['plan']:[])];
 let me=fresh('rookie'),st=null,tab='lab',mv=M[0],on=[1,1,1],roles=[0,1],lab={},mt=null,busy=false,day=null,simRun=0;
-const you=()=>({s:me.s,plan:me.plan}),hero=id=>({s:ROSTER[id].s,plan:ROSTER[id].plan});
+// With Game plan off, a wrestler is just their style, so saved ratings can't change results out of sight.
+const you=()=>PLAN?{s:me.s,plan:me.plan}:{s:ROSTER[me.id].s,plan:ROSTER[me.id].plan},myName=()=>PLAN?me.name:SCHOOLS[me.sc].name,hero=id=>({s:ROSTER[id].s,plan:ROSTER[id].plan});
 const boot=d=>{let o=d&&d.me;if(!o)try{o=JSON.parse(localStorage.getItem(KEY));if(!o&&(o=JSON.parse(localStorage.getItem('mat-heroes-v1'))))delete o.name}catch(e){}
  if(o&&ROSTER[o.id]){const f=fresh(o.id,SCHOOLS[o.sc]?o.sc:'analy');me={id:o.id,sc:f.sc,name:String(o.name||f.name).slice(0,14),s:{...f.s,...o.s},plan:{...f.plan,...o.plan}}}
  try{st=new Stage($('stage'))}catch(e){$('cap').textContent='This browser could not start 3D graphics. The text, match and game plan still work.'}
- fill();if(d&&d.tab)tab=d.tab;show(tab)};
+ fill();$('t-plan').hidden=!PLAN;if(d&&d.tab)tab=d.tab;if(!TABS.includes(tab))tab='lab';show(tab)};
 const cap=t=>{$('cap').textContent=t||''};
 const pop=t=>{const e=$('pop');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')};
 const setF=(i,sc,id)=>{if(st&&(st.F[i].id!==id||st.F[i].sc!==sc)){st.F[i].set(sc,id);st.dirty=1}};
 // Technique shows the team bar, where each name is a menu. Match and Game plan show the scoreboard.
 const teams=(a,b)=>{[[a,'A'],[b,'B']].forEach(([t,k])=>{$('sw'+k).style.background=SCHOOLS[t.sc].suit;$('nm'+k).textContent=t.name})};
-const board=(a,b,sa,sb,c,sub)=>{const L=tab==='lab';$('teams').hidden=!L;$('score').hidden=L;if(L)return teams(a,b);const n=x=>x===undefined?'':`<b>${x}</b>`;$('score').innerHTML=`<div class="who"><i style="background:${SCHOOLS[a.sc].suit}"></i><span>${esc(a.name)}</span>${n(sa)}</div>${c===undefined?'<span></span>':`<div class="clock">${c}<small>${sub}</small></div>`}<div class="who r"><i style="background:${SCHOOLS[b.sc].suit}"></i><span>${esc(b.name)}</span>${n(sb)}</div>`};
-const R=sc=>({sc,name:SCHOOLS[sc].name}),ME=()=>({sc:me.sc,name:me.name}),OP=sc=>({sc,name:sc===me.sc?'Practice partner':SCHOOLS[sc].name}),on2=()=>OP(mt.os).name;
+const board=(a,b,sa,sb,c,sub)=>{const L=tab==='lab';$('teams').hidden=!L;$('score').hidden=L||tab==='scoring';if(L)return teams(a,b);const n=x=>x===undefined?'':`<b>${x}</b>`;$('score').innerHTML=`<div class="who"><i style="background:${SCHOOLS[a.sc].suit}"></i><span>${esc(a.name)}</span>${n(sa)}</div>${c===undefined?'<span></span>':`<div class="clock">${c}<small>${sub}</small></div>`}<div class="who r"><i style="background:${SCHOOLS[b.sc].suit}"></i><span>${esc(b.name)}</span>${n(sb)}</div>`};
+const R=sc=>({sc,name:SCHOOLS[sc].name}),ME=()=>({sc:me.sc,name:myName()}),OP=sc=>({sc,name:sc===me.sc?'Practice partner':SCHOOLS[sc].name}),on2=()=>OP(mt.os).name;
 const opts=(o,s)=>Object.entries(o).map(([k,n])=>`<option value="${k}"${k===s?' selected':''}>${esc(n)}</option>`).join('');
 const names=()=>Object.fromEntries(Object.entries(ROSTER).map(([k,r])=>[k,r.name])),schools=()=>Object.fromEntries(Object.entries(SCHOOLS).map(([k,s])=>[k,`${s.name} ${s.mascot}`]));
 
@@ -685,9 +775,9 @@ function fill(){
  fillMoves();
  for(const i of['labA','labB','mC','mO','pC'])$(i).innerHTML=opts(schools());$('mA').innerHTML=$('pA').innerHTML=opts(names(),me.id);$('mB').innerHTML=opts(Object.fromEntries(Object.entries(names()).filter(([k])=>k!=='rookie')),'dropwire');$('mC').value=$('pC').value=me.sc;$('mO').value='petaluma';$('labB').value='petaluma';
 }
-function show(t){stopNext();tab=t;for(const k of['lab','match','plan']){$(k).hidden=k!==t;$('t-'+k).setAttribute('aria-selected',k===t)}$('main').scrollTop=0;
- if(t==='lab')openMove(mv.id);if(t==='match')matchHome();if(t==='plan')planHome()}
-for(const k of['lab','match','plan'])$('t-'+k).onclick=()=>{busy=false;show(k)};
+function show(t){stopNext();tab=t;if(st)st.mode('mat');$('stage').classList.toggle('refs',t==='scoring');for(const k of['lab','match','scoring','plan']){$(k).hidden=k!==t;$('t-'+k).setAttribute('aria-selected',k===t)}$('main').scrollTop=0;
+ if(t==='lab')openMove(mv.id);if(t==='match')matchHome();if(t==='plan')planHome();if(t==='scoring')scoringHome()}
+for(const k of['lab','match','scoring','plan'])$('t-'+k).onclick=()=>{busy=false;show(k)};
 
 // Technique lab ---------------------------------------------------------------
 // Slow is on to begin with. slow() gives the speed to use: the first number when it's on, the second when it's off.
@@ -741,20 +831,20 @@ function matchHome(){busy=false;if(mt&&!mt.m.over){setF(0,me.sc,me.id);setF(1,mt
 function home2(){$('setupM').hidden=false;const o=opp(),os=$('mO').value;setF(0,me.sc,me.id);setF(1,os,o);board(ME(),OP(os),0,0,mm(+$('mL').value),'Ready');cap('Pick an opponent, then start the match.');if(st){st.load([['neutral',.3,'']],[0,1],{fresh:true});st.snapCam=1}
  $('ask').innerHTML=`<div class="why"><h3>This opponent: ${ROSTER[o].name.toLowerCase()}</h3><p>${ROSTER[o].blurb}</p>${scout(o)}</div>`;$('why').innerHTML='';$('log').innerHTML='';$('en').innerHTML='';$('mGo').textContent='Start match';$('mInfo').textContent=day?ROUND[day.r]:''}
 const scout=o=>{const s=Object.entries(ROSTER[o].s).sort((a,b)=>b[1]-a[1]),lo=s.slice(-2).map(x=>SK[x[0]].toLowerCase()),hi=s.slice(0,2).map(x=>SK[x[0]].toLowerCase());return`<p><b>Strong:</b> ${hi.join(', ')}. <b>Weak:</b> ${lo.join(', ')}.</p>`};
-$('mA').onchange=e=>{me=fresh(e.target.value,me.sc,me.name);save();mt=null;day=null;home2()};$('mC').onchange=e=>{school(e.target.value);mt=null;day=null;home2()};$('mB').onchange=$('mO').onchange=()=>{mt=null;day=null;home2()};$('mL').onchange=$('mF').onchange=()=>{mt=null;day=null;home2()};
+$('mA').onchange=e=>{me=fresh(e.target.value,me.sc,myName());save();mt=null;day=null;home2()};$('mC').onchange=e=>{school(e.target.value);mt=null;day=null;home2()};$('mB').onchange=$('mO').onchange=()=>{mt=null;day=null;home2()};$('mL').onchange=$('mF').onchange=()=>{mt=null;day=null;home2()};
 const school=sc=>{if(me.name===SCHOOLS[me.sc].name)me.name=SCHOOLS[sc].name;me.sc=sc;save()};
 function start(auto){$('mA').value=me.id;
  if($('mF').value==='day'){if(!day||day.done){const pool=Object.keys(ROSTER).filter(k=>k!=='rookie'&&k!==me.id).sort(()=>Math.random()-.5);const sc=Object.keys(SCHOOLS).filter(k=>k!==me.sc).sort(()=>Math.random()-.5);day={r:0,e:100,pool:pool.slice(0,3),sc}}$('mB').value=day.pool[day.r];$('mO').value=day.sc[day.r]}else day=null;
- mt={o:opp(),os:$('mO').value,auto,rows:[]};mt.m=new Match(you(),hero(mt.o),{len:+$('mL').value,e0:day?day.e:100,e1:day?[100,92,86][day.r]:100});mt.m.w[0].plan=me.plan;setF(0,me.sc,me.id);setF(1,mt.os,mt.o);busy=false;
+ mt={o:opp(),os:$('mO').value,auto,rows:[]};mt.m=new Match(you(),hero(mt.o),{len:+$('mL').value,e0:day?day.e:100,e1:day?[100,92,86][day.r]:100});setF(0,me.sc,me.id);setF(1,mt.os,mt.o);busy=false;
  $('mInfo').textContent=day?ROUND[day.r]:'';$('mGo').textContent='Restart match';$('why').innerHTML='';$('log').innerHTML='';if(st)st.load([['neutral',.4,'']],[0,1],{fresh:true});cap('Whistle.');next()}
 $('mGo').onclick=()=>start(false);$('mAuto').onclick=()=>{if(mt&&!mt.m.over){mt.auto=!mt.auto;if(!busy)next()}else start(true)};
-function energy(){const m=mt.m;$('en').innerHTML=[me.name,on2()].map((n,i)=>`<div>${esc(n)} energy<div class="bar"><i style="width:${m.en[i]}%;background:var(${m.en[i]<40?'--red':'--good'})"></i></div></div>`).join('')}
+function energy(){const m=mt.m;$('en').innerHTML=[myName(),on2()].map((n,i)=>`<div>${esc(n)} energy<div class="bar"><i style="width:${m.en[i]}%;background:var(${m.en[i]<40?'--red':'--good'})"></i></div></div>`).join('')}
 const POS={neutral:'On your feet, apart',tie:'Tied up on your feet',top:'You are on top',flat:'On top, and they are flat',bot:'You are on the bottom',under:'You are flat on your belly'};
 const TIP={fake:'Sets up your next shot',tie:'Opens snaps, drags and a better single',circle:'Get energy back, but risk a stall call',ride:'Burns clock and tires them out',cut:'Gives 1, chases a new 3',hands:'Makes your next escape easier',base:'Get off your belly first'};
 function next(){if(!mt)return;const m=mt.m;$('setupM').hidden=!m.over;sb();energy();$('mAuto').textContent=mt.auto?'Take control':'Watch it play out';if(m.over)return finish();
  if(m.need==='choice'){
   if(m.chooser===0&&!mt.auto){cap(`${PN[m.period]}: your choice.`);$('ask').innerHTML=`<h3>Your choice of position</h3><div class="mv">${[['bottom','Bottom','An escape is worth 1, a reversal 2'],['top','Top','Ride, or turn them for 2 to 4'],...(m.period<4?[['neutral','Neutral','Next takedown is worth 3']]:[])].map(c=>`<button data-c="${c[0]}"><b>${c[1]}</b><span>${c[2]}</span></button>`).join('')}</div>`;return}
-  const k=m.chooser;const c=m.period>4?'bottom':m.w[k].plan.choice;m.choose(c);cap(`${k?on2():me.name} chose ${c}.`);return settle()}
+  const k=m.chooser;const c=m.period>4?'bottom':m.w[k].plan.choice;m.choose(c);cap(`${k?on2():myName()} chose ${c}.`);return settle()}
  const i=m.who();if(mt.auto)return act(i,m.pick(i));
  if(i===0){const L=m.options(0).map(id=>[id,m.chance(0,id)]).sort((a,b)=>(E[b[0]].kind==='setup')-(E[a[0]].kind==='setup'));
   $('ask').innerHTML=`<h3>${POS[m.place(0)]}. Your move.</h3><div class="mv">${L.map(([id,c])=>`<button data-m="${id}"><b>${E[id].name}</b><span>${TIP[id]||tip(id,m)}</span><em>${E[id].sk?pc(c.p):''}</em></button>`).join('')}</div>`}
@@ -770,7 +860,7 @@ function act(i,id,resp=0,rx){const m=mt.m,sc=[...m.score],per=m.period,clk=m.clo
  const S=SEQ[id],seq=(ev.ok||!E[id].sk?S[0]:ev.ctr&&S[2]?S[2]:S[1]||(E[id].kind==='setup'?S[0]:[pos==='mat'?(flat?'flat':'top'):pos])).slice(),bot=BOTTOM.includes(id);
  // poses with a bottom wrestler list the top wrestler first
  const ro=bot?[1-i,i]:[i,1-i];
- const nm=k=>k?on2():me.name;
+ const nm=k=>k?on2():myName();
  const tail=[];if(!ev.bell&&!m.over&&!ev.nf&&m.pos==='mat'&&m.flat)tail.push(m.ctl===ro[0]?'flat':'flat~');
  if(ev.nf&&!ev.fall&&!['half','cradle'].includes(id)&&id!=='throw'&&id!=='sitout')tail.push('pin');
  const full=[...seq,...tail],line=say(ev,i,nm);cap(`${nm(i)}: ${E[id].name.toLowerCase()}`);
@@ -786,10 +876,39 @@ function say(ev,i,nm){const n=E[ev.id].name.toLowerCase(),a=nm(i),b=nm(1-i);if(e
 function explain(ev,i,nm,rx,line){const F=[...ev.F].sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).filter(f=>f[1]).slice(0,5);if(!E[ev.id].sk){$('why').innerHTML='';return}
  $('why').innerHTML=`<div class="why"><h3>Why: ${esc(line)}</h3><p>${E[ev.id].name} by ${esc(nm(i))} had a ${pc(ev.p)} chance. It ${ev.ok?'worked':'did not work'}. Between equals with nothing else going on it is ${ev.even}%.</p>${F.map(f=>`<div class="fx"><span>${i?f[0].replace(/^You set it up/,'They set it up').replace('they saw it coming','you saw it coming').replace(/^They are flat/,'You are flat').replace(/^They still have/,'You still have').replace(/^You are/,'They are').replace(/^Their knee is up near their/,'Your knee is up near your').replace('Their reaction','Your reaction').replace(/^They sit back and wait/,'You sit back and wait').replace(/^They hold/,'You hold'):f[0]}</span><div><i style="background:var(${f[1]>0?'--good':'--red'});width:${Math.min(50,Math.abs(f[1])*1.3)}%;${f[1]>0?'left':'right'}:50%"></i></div><b>${f[1]>0?'+':'−'}${Math.abs(f[1])}</b></div>`).join('')}${rx?`<p><b>Your reaction: ${rx[0].toLowerCase()}.</b> ${rx[2]}</p>`:''}${coach(ev,i)}</div>`}
 function coach(ev,i){if(i)return'';const k=E[ev.id].kind;let t='';if(k==='td'&&!ev.ok&&!ev.setup)t='Next time, fake or win the tie first, then shoot.';else if(ev.id==='throw'&&ev.ctr)t='That is the price of a missed throw. Save it for when you are behind late.';else if(k==='esc'&&!ev.ok&&!ev.setup)t='Win the hands before you stand.';else if(ev.id==='half'&&!ev.ok&&ev.from==='top')t='Break them flat before you reach for the half.';else if(k==='td'&&ev.ok&&ev.setup)t='The setup made that shot.';else if(ev.F.some(f=>f[0]==='Same move again'))t='They have seen this one. Change the attack.';return t?`<p><b>Coach:</b> ${t}</p>`:''}
-function finish(){const m=mt.m,w=m.over.w===0;cap(`${w?me.name:on2()} wins. ${m.over.how}, ${m.score.join(' to ')}.`);pop(w?'You win!':'Match over');busy=false;const s=m.src,sum=(o,k)=>(o[k]||0),ks=[...new Set([...Object.keys(s[0]),...Object.keys(s[1])])];
+function finish(){const m=mt.m,w=m.over.w===0;cap(`${w?myName():on2()} wins. ${m.over.how}, ${m.score.join(' to ')}.`);pop(w?'You win!':'Match over');busy=false;const s=m.src,sum=(o,k)=>(o[k]||0),ks=[...new Set([...Object.keys(s[0]),...Object.keys(s[1])])];
  let nx='';if(day){if(w&&day.r<2){day.r++;day.e=Math.min(100,m.en[0]+58);nx=`<button class="go" data-n="1">Next: ${ROUND[day.r]} against ${SCHOOLS[day.sc[day.r]].name} (you start at ${Math.round(day.e)}% energy)</button>`}else{nx=`<p><b>${w?'You won the bracket.':'Your bracket run ends here.'}</b></p>`;day.done=1}}
  const mine=m.log.filter(e=>e.i===0&&E[e.id].kind==='td'),raw=mine.filter(e=>!e.setup),set=mine.filter(e=>e.setup),f=a=>`${a.filter(e=>e.ok).length} of ${a.length}`;
  $('ask').innerHTML=`<div class="why"><h3>${w?'You won':'You lost'} by ${m.over.how.toLowerCase()}, ${m.score.join('–')}</h3>${ks.map(k=>`<div class="hb"><span>${k}</span><div class="bar"><i style="width:${100*sum(s[0],k)/Math.max(1,sum(s[0],k)+sum(s[1],k))}%"></i></div><b>${sum(s[0],k)}–${sum(s[1],k)}</b></div>`).join('')}<p>Your takedown attempts: ${f(set)} landed with a setup, ${f(raw)} without.</p>${nx}</div>`;$('mGo').textContent=day&&!day.done?'Next match':'New match';$('mAuto').textContent='Watch it play out'}
+
+// Scoring --------------------------------------------------------------------------
+// [signal, points, label, name, what it means, what the referee does, penalties]
+const PTS={
+A:[['takedown',3,'points','Takedown','From your feet, you bring your opponent to the mat and get control.','Three fingers, arm high overhead.'],
+['reversal',2,'points','Reversal','You are on the bottom and go straight to being in control.','Two fingers, then the reversal signal.'],
+['escape',1,'point','Escape','You are on the bottom, break free and face your opponent with nobody in control.','One finger, then the signal for neutral.'],
+['near2','2–4','points','Near fall','You are in control and hold your opponent\'s back close to the mat, about 45 degrees or less. You get a point for each second: 2, 3 or 4. If your opponent is hurt or bleeding after you reach 4, you get 1 more. Each pinning hold scores once.','Swings an arm to count the seconds. When it ends, shows 2, 3 or 4 fingers, then brings the hand across to the far shoulder.'],
+['fall','Pin','ends it','Fall','You hold both of your opponent\'s shoulders to the mat for 2 seconds. The match is over, whatever the score.','Slaps the mat.']],
+B:[['stalling','1–2','points','Stalling','Not trying to score, backing away or just hanging on.','A raised fist on that wrestler\'s side.',['Warning','1','1','2','Out']],
+['locked',1,'point','Locked hands or grabbing clothing','Locking your hands around an opponent you are controlling on the mat, or holding a uniform or headgear. Locking is allowed if they are standing or you are pinning them. It can cost more if it keeps happening.','Clasps both hands together, then shows 1 finger.'],
+['illegal','1–2','points','Illegal hold','A dangerous or banned move, such as a slam or a full nelson.','Makes the illegal hold signal, then shows the points. That first signal isn\'t drawn here. See the official chart below.',['1','1','2','Out']],
+['caution',1,'point','False start','Moving before the whistle or lining up wrong.','A hand in the shape of a C.',['Caution','Caution','1','1']]],
+C:[['stalemate',0,'points','Stalemate','Neither wrestler can improve their position, so the referee stops and restarts the match. Nobody did anything wrong.','Fists together at the chest, thumbs up.']]};
+let red=false,sigId='takedown',nf='near2';
+const card=([id,n,u,name,what,sign,pen])=>`<article class="pt" data-s="${id}"><b>${n}<small>${u}</small></b><h3>${name}</h3><p>${what}</p><p class="sg"><strong>Referee:</strong> ${sign}</p>${pen?`<ul class="pen" aria-label="Each time it happens">${pen.map((p,i)=>`<li>${['1st','2nd','3rd','4th','5th'][i]} time<b>${p==='1'?'1 point':p==='2'?'2 points':p}</b></li>`).join('')}</ul>`:''}<div class="row">${id==='near2'?[2,3,4].map(k=>`<button data-g="near${k}">${k} points</button>`).join(''):`<button data-g="${id}">Show signal</button>`}${ACTION[id]?`<button data-a="${id}">See the move</button>`:''}</div></article>`;
+for(const k in PTS)$('pts'+k).innerHTML=PTS[k].map(card).join('');
+function showSignal(id){sigId=id;if(id.startsWith('near'))nf=id;for(const e of document.querySelectorAll('.pt'))e.classList.toggle('on',e.dataset.s===(id.startsWith('near')?'near2':id));
+ for(const b of document.querySelectorAll('[data-g]'))b.classList.toggle('go',b.dataset.g===id);
+ // Stalling and false starts are signaled on the side of the wrestler who did it, not the one who scores.
+ const own=id==='stalling'||id==='caution',side=own?!red:red,add=own?` Here that is ${side?'red':'green'}.`:'';
+ if(st)st.signal(id,side,c=>{if(tab==='scoring')cap(c+add)});else cap(SIGNAL[id].map(x=>x[2]).filter(Boolean).join(' '))}
+// The wrestlers do the move, then the referee signals it.
+function showMove(id){if(!st)return;const g=id==='near2'?nf:id,[P0,who]=ACTION[id];st.mode('mat');setF(0,'analy','rookie');setF(1,'petaluma','metronome');cap(E2[id]);st.speed=.75;
+ st.load(P0.map((k,i)=>[k,i===P0.length-1?1.1:.4,null]),who?[1,0]:[0,1],{fresh:true,onEnd:()=>{if(tab==='scoring')showSignal(g)}});st.snapCam=1}
+const E2={takedown:'Analy scores a takedown.',reversal:'Analy starts on the bottom and ends up on top.',escape:'Analy starts on the bottom and gets free.',near2:'Analy turns Petaluma and holds the back close to the mat.',fall:'Analy holds both of Petaluma\'s shoulders down.'};
+function scoringHome(){board(ME(),R('petaluma'));showSignal(sigId)}
+for(const [i,r]of[['sideG',false],['sideR',true]])$(i).onclick=()=>{red=r;$('sideG').setAttribute('aria-pressed',!r);$('sideR').setAttribute('aria-pressed',r);showSignal(sigId)};
+$('scoring').onclick=e=>{const b=e.target.closest('[data-g],[data-a]');if(!b)return;b.dataset.g?showSignal(b.dataset.g):showMove(b.dataset.a)};
 
 // Game plan ----------------------------------------------------------------------
 const Q=['attack','setup','pace','choice','top','lead'];

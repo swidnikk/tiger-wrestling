@@ -4,7 +4,9 @@ A 3D folkstyle wrestling simulator for learning techniques and planning for JV t
 
 - **Technique:** 12 moves in 3D. Turn a key detail off to see how the move gets countered.
 - **Match:** wrestle a full match or a three-match bracket with high school scoring.
-- **Game plan:** rate a wrestler, pick a strategy, and compare it over thousands of simulated matches.
+- **Scoring:** what every point is worth, with a 3D referee showing the hand signals.
+
+Game plan is turned off for now. To bring it back, set `PLAN` to `true` in `src/app.js`.
 
 ## Run it
 
@@ -21,6 +23,7 @@ Edit the files in `src/`, then run `./build.sh` to rebuild `index.html`.
 | `src/poses.js` | Body positions for each move |
 | `src/moves.js` | Schools, wrestling styles and technique text |
 | `src/view.js` | 3D wrestlers, mat and camera |
+| `src/referee.js` | The referee and each hand signal |
 | `src/app.js` | Buttons, matches and simulations |
 
 To change a school's colors, edit `SCHOOLS` in `src/moves.js`.
