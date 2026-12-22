@@ -30,7 +30,7 @@ for(const k of['lab','match','plan'])$('t-'+k).onclick=()=>{busy=false;show(k)};
 
 // Technique lab ---------------------------------------------------------------
 const mvName=m=>E[m.id]?E[m.id].name:'Sprawl and go behind';
-function openMove(id,keep){mv=MV[id];on=[1,1,1];$('mv').value=id;if(!lab.pick){const L=Object.keys(SCHOOLS).slice(1);$('labA').value='analy';$('labB').value=L[M.indexOf(mv)%L.length]}
+function openMove(id){mv=MV[id];on=[1,1,1];$('mv').value=id;if(!lab.pick){const L=Object.keys(SCHOOLS).slice(1);$('labA').value='analy';$('labB').value=L[M.indexOf(mv)%L.length]}
  $('mvT').textContent=mvName(mv);$('mvO').textContent=mv.one;$('mvP').textContent=mv.g+' · '+mv.pts;$('drill').textContent=mv.drill;$('legal').textContent=mv.legal;drawKeys();run(true,true)}
 function drawKeys(){
  $('keys').innerHTML=mv.keys.map((k,i)=>`<button class="key" role="switch" aria-checked="${!!on[i]}" data-k="${i}"><i></i><b>${k[0]}</b><span>${on[i]?k[1]:k[2]}</span></button>`).join('');

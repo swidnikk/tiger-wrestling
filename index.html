@@ -62,7 +62,6 @@ dl{margin:0;display:grid;gap:10px}dt{font-weight:700}dd{margin:0}
 .bal{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:15px}.bal div{background:var(--soft);border-radius:10px;padding:8px 12px}.bal b{display:block}
 </style>
 <section id="lab">
- <div class="two"></div>
  <div><h2 class="pick"><span id="mvT"></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg><select id="mv" aria-label="Technique"></select></h2><p id="mvO"></p><p class="dim" id="mvP"></p></div>
  <div class="tl"><button id="play" class="go">Play</button><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Move through the technique"><button id="prev" aria-label="Previous step">Back</button><button id="next" aria-label="Next step">Next</button></div>
  <div class="bal" id="balR"></div>
@@ -672,7 +671,7 @@ for(const k of['lab','match','plan'])$('t-'+k).onclick=()=>{busy=false;show(k)};
 
 // Technique lab ---------------------------------------------------------------
 const mvName=m=>E[m.id]?E[m.id].name:'Sprawl and go behind';
-function openMove(id,keep){mv=MV[id];on=[1,1,1];$('mv').value=id;if(!lab.pick){const L=Object.keys(SCHOOLS).slice(1);$('labA').value='analy';$('labB').value=L[M.indexOf(mv)%L.length]}
+function openMove(id){mv=MV[id];on=[1,1,1];$('mv').value=id;if(!lab.pick){const L=Object.keys(SCHOOLS).slice(1);$('labA').value='analy';$('labB').value=L[M.indexOf(mv)%L.length]}
  $('mvT').textContent=mvName(mv);$('mvO').textContent=mv.one;$('mvP').textContent=mv.g+' · '+mv.pts;$('drill').textContent=mv.drill;$('legal').textContent=mv.legal;drawKeys();run(true,true)}
 function drawKeys(){
  $('keys').innerHTML=mv.keys.map((k,i)=>`<button class="key" role="switch" aria-checked="${!!on[i]}" data-k="${i}"><i></i><b>${k[0]}</b><span>${on[i]?k[1]:k[2]}</span></button>`).join('');
