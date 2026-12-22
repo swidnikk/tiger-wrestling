@@ -13,7 +13,7 @@ const ROSTER={
 };
 // Schools: colors from public listings, singlet designs are a best guess. mark is plain lettering, not a logo.
 const SCHOOLS={
- analy:{name:'Analy',mascot:'Tigers',suit:'#1f45c4',trim:'#ffffff',side:'#d4202f',mark:'AHS',stripes:1},
+ analy:{name:'AHS Tigers',mascot:'',suit:'#1f45c4',trim:'#ffffff',side:'#d4202f',mark:'AHS',stripes:1},
  petaluma:{name:'Petaluma',mascot:'Trojans',suit:'#5b2a96',trim:'#ffffff',side:'#ffffff',mark:'PHS'},
  casa:{name:'Casa Grande',mascot:'Gauchos',suit:'#0b7a41',trim:'#ffc42e',side:'#ffc42e',mark:'CG'},
  windsor:{name:'Windsor',mascot:'Jaguars',suit:'#26262b',trim:'#e6b325',side:'#e6b325',mark:'WHS'},
