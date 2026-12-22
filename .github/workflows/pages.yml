@@ -17,13 +17,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish:
-    # Pages on a free plan needs a public repo, so skip while this one is private.
+  build:
+    # Pages on a free plan needs a public repo, so skip if this one is private.
     if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v6
       - name: Build the page
@@ -31,7 +28,26 @@ jobs:
           bash build.sh
           mkdir _site
           cp index.html _site/
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
-      - id: deployment
-        uses: actions/deploy-pages@v4
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.first.outputs.page_url || steps.second.outputs.page_url }}
+    steps:
+      - name: Publish
+        id: first
+        continue-on-error: true
+        uses: actions/deploy-pages@v5
+      # GitHub can take up to a minute to list a new upload, which makes the first try fail.
+      # See https://github.com/actions/deploy-pages/issues/451
+      - name: Wait for the upload to be listed
+        if: ${{ steps.first.outcome == 'failure' }}
+        run: sleep 75
+      - name: Publish again
+        id: second
+        if: ${{ steps.first.outcome == 'failure' }}
+        uses: actions/deploy-pages@v5
