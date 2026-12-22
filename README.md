@@ -25,6 +25,8 @@ Edit the files in `src/`, then run `./build.sh` to rebuild `index.html`.
 
 To change a school's colors, edit `SCHOOLS` in `src/moves.js`.
 
+To change a technique's level, edit `LEVEL` in `src/moves.js`.
+
 To show the feedback buttons, set `FEEDBACK_URL` in `src/app.js` to your form's link.
 
 Run `node test/balance.js` after changing odds. Two equal wrestlers should each win about half the time.

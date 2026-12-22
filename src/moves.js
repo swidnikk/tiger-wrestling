@@ -88,6 +88,10 @@ const M=[
  keys:[['Wait until the knee is near the head','A short distance is easy to lock.','You reach, get high and lose the ride.',1,'bad'],['Lock tight, elbows in','Your back closes the gap, not your arms.','They kick the leg straight and it pops open.',.7,'bad'],['Head in the ribs','It steers them onto their back.','You roll straight through and end up underneath.',.6,'bad']],
  drill:'Partner does slow stand-ups. Catch the cradle as the knee rises, 10 each side.',legal:'Locked hands are allowed here, because a leg and the head are inside the lock.'}
 ];
+// Levels: 1 Learn, 2 Expand, 3 Advance. Based mainly on USA Wrestling's three-level folkstyle core curriculum,
+// checked against a club curriculum and Welker's youth syllabus. Sources often disagree, so a coach should review these.
+const LEVELS=['','Learn','Expand','Advance'];
+const LEVEL={double:1,sprawl:1,snap:1,standup:1,breakdown:1,half:1,single:2,sitout:2,switch:2,cradle:2,drag:3,throw:3};
 const MV=Object.fromEntries(M.map(m=>[m.id,m]));
 // How each result is shown during a match: [good, bad, countered]
 const SEQ={

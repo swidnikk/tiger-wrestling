@@ -20,8 +20,18 @@ const R=sc=>({sc,name:SCHOOLS[sc].name}),ME=()=>({sc:me.sc,name:me.name}),OP=sc=
 const opts=(o,s)=>Object.entries(o).map(([k,n])=>`<option value="${k}"${k===s?' selected':''}>${esc(n)}</option>`).join('');
 const names=()=>Object.fromEntries(Object.entries(ROSTER).map(([k,r])=>[k,r.name])),schools=()=>Object.fromEntries(Object.entries(SCHOOLS).map(([k,s])=>[k,`${s.name} ${s.mascot}`]));
 
+// The level slider decides which techniques are in the menu and in random play.
+const LKEY='ahs-tigers-level',bars=n=>`<svg class="bars" viewBox="0 0 18 16" aria-hidden="true">${[[1,6],[7,10],[13,15]].map(([x,h],i)=>`<rect class="${i<n?'on':''}" x="${x}" y="${16-h}" width="4" height="${h}" rx="1"/>`).join('')}</svg>`;
+let level=1;try{level=Math.min(3,Math.max(1,+localStorage.getItem(LKEY)||1))}catch(e){}
+const allowed=()=>M.filter(m=>LEVEL[m.id]<=level);
+function fillMoves(){const A=allowed();
+ $('mv').innerHTML=[...new Set(A.map(m=>m.g))].map(g=>`<optgroup label="${g}">${A.filter(m=>m.g===g).map(m=>`<option value="${m.id}">${mvName(m)} · ${LEVELS[LEVEL[m.id]]}</option>`).join('')}</optgroup>`).join('');
+ $('lvl').value=level;$('lvl').setAttribute('aria-valuetext',`${LEVELS[level]}, ${A.length} techniques`);$('lvlF').style.width=$('lvlK').style.left=(level-1)*50+'%';$('lvlK').innerHTML=bars(level);
+ $('lvlS').innerHTML=[1,2,3].map(n=>`<span class="${n===level?'on':''}">${bars(n)}${LEVELS[n]}</span>`).join('')}
+function setLevel(n){if(n===level)return;level=n;try{localStorage.setItem(LKEY,n)}catch(e){}
+ fillMoves();lab.bag=shuffled();if(LEVEL[mv.id]<=level){$('mv').value=mv.id;lab.bag=lab.bag.filter(k=>k!==mv.id);if(lab.wait){stopNext();playNext()}}else openMove(lab.bag[0])}
 function fill(){
- const gs=[...new Set(M.map(m=>m.g))];$('mv').innerHTML=gs.map(g=>`<optgroup label="${g}">${M.filter(m=>m.g===g).map(m=>`<option value="${m.id}">${E[m.id]?E[m.id].name:'Sprawl and go behind'}</option>`).join('')}</optgroup>`).join('');
+ fillMoves();
  for(const i of['labA','labB','mC','mO','pC'])$(i).innerHTML=opts(schools());$('mA').innerHTML=$('pA').innerHTML=opts(names(),me.id);$('mB').innerHTML=opts(Object.fromEntries(Object.entries(names()).filter(([k])=>k!=='rookie')),'dropwire');$('mC').value=$('pC').value=me.sc;$('mO').value='petaluma';$('labB').value='petaluma';
 }
 function show(t){stopNext();tab=t;for(const k of['lab','match','plan']){$(k).hidden=k!==t;$('t-'+k).setAttribute('aria-selected',k===t)}$('main').scrollTop=0;
@@ -35,14 +45,14 @@ const mvName=m=>E[m.id]?E[m.id].name:'Sprawl and go behind';
 // While playing, a finished technique leads to a random one. All of them are shown before any repeats.
 // It stays put after showing a mistake, so there is time to compare it with the right way.
 const stopNext=()=>{clearTimeout(lab.wait);lab.wait=0};
-const shuffled=()=>{const a=M.map(m=>m.id);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const shuffled=()=>{const a=allowed().map(m=>m.id);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function playNext(){
  if(!on.every(Boolean)){$('play').textContent='Replay';return}
  if(!lab.bag.length){lab.bag=shuffled();if(lab.bag[0]===mv.id)lab.bag.push(lab.bag.shift())}
  const id=lab.bag[0];cap('Up next: '+mvName(MV[id]));
  lab.wait=setTimeout(()=>{lab.wait=0;if(tab==='lab')openMove(id)},2200)}
 function openMove(id){mv=MV[id];lab.bag=(lab.bag||shuffled()).filter(k=>k!==id);on=[1,1,1];$('mv').value=id;if(!lab.pick){const L=Object.keys(SCHOOLS).slice(1);$('labA').value='analy';$('labB').value=L[M.indexOf(mv)%L.length]}
- $('mvT').textContent=mvName(mv);$('mvO').textContent=mv.one;$('mvP').textContent=mv.g+' · '+mv.pts;$('drill').textContent=mv.drill;$('legal').textContent=mv.legal;drawKeys();run(true,true)}
+ $('mvT').textContent=mvName(mv);$('mvO').textContent=mv.one;$('mvP').innerHTML=`${bars(LEVEL[mv.id])} ${LEVELS[LEVEL[mv.id]]} · ${mv.g} · ${mv.pts}`;$('drill').textContent=mv.drill;$('legal').textContent=mv.legal;drawKeys();run(true,true)}
 function drawKeys(){
  $('keys').innerHTML=mv.keys.map((k,i)=>`<button class="key" role="switch" aria-checked="${!!on[i]}" data-k="${i}"><i></i><b>${k[0]}</b><span>${on[i]?k[1]:k[2]}</span></button>`).join('');
  const e=E[mv.id],L0=mv.id==='sprawl'?1.1:e.base+(e.su||0)+(mv.id==='half'?.35:0)+.55;let L=L0;mv.keys.forEach((k,i)=>{if(!on[i])L-=k[3]});
@@ -55,7 +65,11 @@ function run(play=true,fr){stopNext();const A=$('labA').value,B=$('labB').value,
  const me0=mv.id==='sprawl'?1:sw?1:0;roles=me0?[1,0]:[0,1];setF(0,A,mv.a);setF(1,B,mv.b);board(R(A),R(B));
  const s=seqNow();lab.s=s;if(!st)return cap(s[0][2]);
  st.speed=slow(.4,1);st.load(s,roles,{fresh:fr!==false,play,onStep:(i,c)=>{lab.i=i;cap(c)},onEnd:playNext});if(fr!==false)st.snapCam=1;$('play').textContent=play?'Pause':'Play'}
-$('mv').onchange=e=>openMove(e.target.value);$('labA').onchange=$('labB').onchange=()=>{lab.pick=1;run()};
+$('mv').onchange=e=>openMove(e.target.value);
+$('lvl').oninput=e=>setLevel(+e.target.value);
+// Some phones only let you drag a slider, so a tap on a stop works too.
+$('lvl').onclick=e=>{if(!e.detail)return;const b=$('lvlBox').getBoundingClientRect(),x=(e.clientX-b.left-18)/(b.width-36);setLevel(x<.25?1:x<.75?2:3);$('lvl').value=level};
+$('labA').onchange=$('labB').onchange=()=>{lab.pick=1;run()};
 $('keys').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const i=+b.dataset.k;on=on.map((x,j)=>j===i?+!x:1);drawKeys();$('keys').children[i].focus({preventScroll:true});run()};
 $('play').onclick=()=>{if(!st)return;if(lab.wait){stopNext();$('play').textContent='Replay';return}if(st.play){st.play=false;$('play').textContent='Play'}else if(st.t>=st.len)run(true,true);else{st.play=true;$('play').textContent='Pause'}};
 $('scrub').oninput=e=>{if(!st)return;stopNext();st.play=false;$('play').textContent='Play';st.seek(e.target.value/1000*st.len)};
