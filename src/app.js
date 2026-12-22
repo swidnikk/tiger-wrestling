@@ -8,7 +8,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(me))}catch(e){}};
 // The home team is always AHS Tigers.
 const HOME='analy',fresh=(id,name)=>({id,sc:HOME,name:name||SCHOOLS[HOME].name,s:{...ROSTER[id].s},plan:{...ROSTER[id].plan}});
 const TABS=['lab','match','scoring',...(PLAN?['plan']:[])];
-let me=fresh('rookie'),st=null,tab='lab',mv=M[0],on=[1,1,1],roles=[0,1],lab={},mt=null,busy=false,day=null,simRun=0;
+let me=fresh('rookie'),st=null,tab='lab',mv=M[0],on=[1,1,1],roles=[0,1],lab={},mt=null,busy=false,day=null,simRun=0,school='petaluma',duel=null;
 // myName() is the short form for sentences: "Tiger hits the double leg". The team bar shows the full name.
 // With Game plan off, a wrestler is just their style, so saved ratings can't change results out of sight.
 const you=()=>PLAN?{s:me.s,plan:me.plan}:{s:ROSTER[me.id].s,plan:ROSTER[me.id].plan},myName=()=>PLAN?me.name:'Tiger',hero=id=>({s:ROSTER[id].s,plan:ROSTER[id].plan});
@@ -21,8 +21,8 @@ const pop=t=>{const e=$('pop');e.textContent=t;e.classList.remove('on');void e.o
 const setF=(i,sc,id)=>{if(st&&(st.F[i].id!==id||st.F[i].sc!==sc)){st.F[i].set(sc,id);st.dirty=1}};
 // The bar above the wrestlers. The opponent's name is a team menu in Technique, and in Match before and after a match.
 // With scores (sa, sb) and a clock it becomes the scoreboard.
-const board=(a,b,sa,sb,c,sub)=>{const L=tab==='lab',T=$('teams'),live=c!==undefined,lock=!L&&(tab!=='match'||$('setupM').hidden);T.hidden=tab==='scoring';T.classList.toggle('live',live);T.classList.toggle('lock',lock);
- [[a,'A',sa,L?'Shown by':'Home'],[b,'B',sb,L?'Against':'Opponent']].forEach(([t,k,n,l])=>{$('sw'+k).style.background=SCHOOLS[t.sc].suit;$('nm'+k).textContent=t.name;$('sc'+k).textContent=n===undefined?'':n;$('lb'+k).textContent=l});
+const board=(a,b,sa,sb,c,sub)=>{const L=tab==='lab',T=$('teams'),live=c!==undefined,lock=!L&&(tab!=='match'||!duel&&$('setupM').hidden);T.hidden=tab==='scoring';T.classList.toggle('live',live);T.classList.toggle('lock',lock);
+ [[a,'A',sa,L?'Shown by':duel?'You':'Home'],[b,'B',sb,L?'Against':'Opponent']].forEach(([t,k,n,l])=>{$('sw'+k).style.background=SCHOOLS[t.sc].suit;$('nm'+k).textContent=t.name;$('sc'+k).textContent=n===undefined?'':n;$('lb'+k).textContent=l});
  $('labB').hidden=!L;$('mO').hidden=L||lock;$('clk').hidden=!live;if(live)$('clk').innerHTML=`${c}<small>${sub}</small>`};
 const R=sc=>({sc,name:SCHOOLS[sc].name}),ME=()=>({sc:HOME,name:PLAN?me.name:SCHOOLS[HOME].name}),on2=()=>SCHOOLS[mt.os].name;
 const opts=(o,s)=>Object.entries(o).map(([k,n])=>`<option value="${k}"${k===s?' selected':''}>${esc(n)}</option>`).join('');
@@ -40,10 +40,10 @@ function setLevel(n){if(n===level)return;level=n;try{localStorage.setItem(LKEY,n
  fillMoves();lab.bag=shuffled();if(LEVEL[mv.id]<=level){$('mv').value=mv.id;lab.bag=lab.bag.filter(k=>k!==mv.id);if(lab.wait){stopNext();playNext()}}else openMove(lab.bag[0])}
 function fill(){
  fillMoves();
- for(const i of['labB','mO'])$(i).innerHTML=opts(rivals());$('mA').innerHTML=$('pA').innerHTML=opts(names(),me.id);$('mB').innerHTML=opts(Object.fromEntries(Object.entries(names()).filter(([k])=>k!=='rookie')),'dropwire');$('mO').value='petaluma';$('labB').value='petaluma';
+ $('labB').innerHTML=opts(rivals());fillOpp();$('mA').innerHTML=$('pA').innerHTML=opts(names(),me.id);$('mB').innerHTML=opts(Object.fromEntries(Object.entries(names()).filter(([k])=>k!=='rookie')),'dropwire');$('labB').value='petaluma';
 }
 function show(t){stopNext();tab=t;if(st)st.mode('mat');$('stage').classList.toggle('refs',t==='scoring');for(const k of['lab','match','scoring','plan']){$(k).hidden=k!==t;const b=$('t-'+k);k===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(k===t)$('navT').textContent=b.textContent}$('main').scrollTop=0;
- if(t==='lab')openMove(mv.id);if(t==='match')matchHome();if(t==='plan')planHome();if(t==='scoring')scoringHome()}
+ if(t==='lab')openMove(mv.id);if(t==='match')duel?duelHome():($('duel').hidden=true,$('solo').hidden=false,matchHome());if(t==='plan')planHome();if(t==='scoring')scoringHome()}
 for(const k of['lab','match','scoring','plan'])$('t-'+k).onclick=()=>{menu(false,true);busy=false;show(k)};
 // Section menu in the header. Feedback is a plain link in it, so it always opens the form.
 const menu=(open,back)=>{$('navL').hidden=!open;$('nav').setAttribute('aria-expanded',open);if(open)($('navL').querySelector('[aria-current]')||$('t-lab')).focus({preventScroll:true});else if(back)$('nav').focus({preventScroll:true})};
@@ -100,13 +100,14 @@ const opp=()=>$('mB').value,mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).
 const sb=()=>board(ME(),R(mt.os),mt.m.score[0],mt.m.score[1],mm(mt.m.clock),PN[mt.m.period]);
 function matchHome(){busy=false;if(mt&&!mt.m.over){setF(0,me.sc,me.id);setF(1,mt.os,mt.o);sb();if(st)st.load([[idle(),.2,'']],[mt.m.ctl===1?1:0,mt.m.ctl===1?0:1],{fresh:true});$('mGo').textContent='Restart match';if(!mt.auto)next();else{mt.auto=false;next()}return}
  $('mA').value=me.id;home2()}
-function home2(){$('setupM').hidden=false;const o=opp(),os=$('mO').value;setF(0,me.sc,me.id);setF(1,os,o);board(ME(),R(os));cap('Pick an opponent, then start the match.');if(st){st.load([['neutral',.3,'']],[0,1],{fresh:true});st.snapCam=1}
+function home2(){if(duel)return;$('setupM').hidden=false;const o=opp(),os=school;setF(0,me.sc,me.id);setF(1,os,o);board(ME(),R(os));cap('Pick an opponent, then start the match.');if(st){st.load([['neutral',.3,'']],[0,1],{fresh:true});st.snapCam=1}
  $('ask').innerHTML=`<div class="why"><h3>This opponent: ${ROSTER[o].name.toLowerCase()}</h3><p>${ROSTER[o].blurb}</p>${scout(o)}</div>`;$('why').innerHTML='';$('log').innerHTML='';$('en').innerHTML='';$('mGo').textContent='Start match';$('mInfo').textContent=day?ROUND[day.r]:''}
 const scout=o=>{const s=Object.entries(ROSTER[o].s).sort((a,b)=>b[1]-a[1]),lo=s.slice(-2).map(x=>SK[x[0]].toLowerCase()),hi=s.slice(0,2).map(x=>SK[x[0]].toLowerCase());return`<p><b>Strong:</b> ${hi.join(', ')}. <b>Weak:</b> ${lo.join(', ')}.</p>`};
-$('mA').onchange=e=>{me=fresh(e.target.value,me.name);save();mt=null;day=null;home2()};$('mB').onchange=$('mO').onchange=()=>{mt=null;day=null;home2()};$('mL').onchange=$('mF').onchange=()=>{mt=null;day=null;home2()};
+$('mA').onchange=e=>{me=fresh(e.target.value,me.name);save();mt=null;day=null;home2()};$('mB').onchange=()=>{mt=null;day=null;home2()};
+$('mO').onchange=e=>{const v=e.target.value;if(v[0]==='*')return openDuel(v.slice(1));leaveDuel();school=v;mt=null;day=null;home2()};$('mL').onchange=$('mF').onchange=()=>{mt=null;day=null;home2()};
 function start(auto){$('mA').value=me.id;
- if($('mF').value==='day'){if(!day||day.done){const pool=Object.keys(ROSTER).filter(k=>k!=='rookie'&&k!==me.id).sort(()=>Math.random()-.5);const sc=Object.keys(SCHOOLS).filter(k=>k!==me.sc).sort(()=>Math.random()-.5);day={r:0,e:100,pool:pool.slice(0,3),sc}}$('mB').value=day.pool[day.r];$('mO').value=day.sc[day.r]}else day=null;
- mt={o:opp(),os:$('mO').value,auto,rows:[]};mt.m=new Match(you(),hero(mt.o),{len:+$('mL').value,e0:day?day.e:100,e1:day?[100,92,86][day.r]:100});setF(0,me.sc,me.id);setF(1,mt.os,mt.o);busy=false;
+ if($('mF').value==='day'){if(!day||day.done){const pool=Object.keys(ROSTER).filter(k=>k!=='rookie'&&k!==me.id).sort(()=>Math.random()-.5);const sc=Object.keys(SCHOOLS).filter(k=>k!==me.sc).sort(()=>Math.random()-.5);day={r:0,e:100,pool:pool.slice(0,3),sc}}$('mB').value=day.pool[day.r];school=$('mO').value=day.sc[day.r]}else day=null;
+ mt={o:opp(),os:school,auto,rows:[]};mt.m=new Match(you(),hero(mt.o),{len:+$('mL').value,e0:day?day.e:100,e1:day?[100,92,86][day.r]:100});setF(0,me.sc,me.id);setF(1,mt.os,mt.o);busy=false;
  $('mInfo').textContent=day?ROUND[day.r]:'';$('mGo').textContent='Restart match';$('why').innerHTML='';$('log').innerHTML='';if(st)st.load([['neutral',.4,'']],[0,1],{fresh:true});cap('Whistle.');next()}
 $('mGo').onclick=()=>start(false);$('mAuto').onclick=()=>{if(mt&&!mt.m.over){mt.auto=!mt.auto;if(!busy)next()}else start(true)};
 function energy(){const m=mt.m;$('en').innerHTML=[myName(),on2()].map((n,i)=>`<div>${esc(n)} energy<div class="bar"><i style="width:${m.en[i]}%;background:var(${m.en[i]<40?'--red':'--good'})"></i></div></div>`).join('')}
@@ -217,10 +218,99 @@ async function simulate(){
  <h3>Drill this first</h3><p class="dim">Change in win rate, in points, if one skill goes up by 10.</p><ul class="gain">${dr.map(li).join('')}</ul>
  <h3>Change the plan</h3>${pn.length?`<ul class="gain">${pn.map(li).join('')}</ul>`:'<p>No single change beats your current plan by more than the noise.</p>'}${bad&&bad.x<-.012?`<p>Avoid: <strong>${bad.t.toLowerCase()}</strong> (${sg(bad.x)} points).</p>`:''}</div>`;
  prog(`${((tot*(alt.length+1)+T*3)/1000).toFixed(0)},000 matches. Differences under 2 points are noise.`);$('sim').disabled=false}
+// Challenge a friend -------------------------------------------------------------------
+// duel is the open challenge: {id, me: 0 or 1, turns, names, seen, draft}. The rules and links are in duel.js.
+// draft is a move that is picked but not sent yet. seen counts the exchanges already shown on this phone.
+const SITE='https://swidnikk.github.io/tiger-wrestling/',DKEY='ahs-tigers-duels',NKEY='ahs-tigers-name',inClaude=!!window.claude||/claude/.test(location.hostname);
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){}return null};
+let games={};{const g=store(DKEY);if(g&&g.v===DUEL.v)for(const k in g.g)try{const x=g.g[k];replay(x.id,x.turns);if(x.me===0||x.me===1)games[k]={...x,names:x.names.map(cleanName)}}catch(e){}}
+const keep=g=>{games[g.id]={id:g.id,me:g.me,turns:g.turns,names:g.names,seen:g.seen,at:Date.now()};const L=Object.values(games).sort((a,b)=>b.at-a.at).slice(0,12);games=Object.fromEntries(L.map(x=>[x.id,x]));store(DKEY,{v:DUEL.v,g:games});fillOpp()};
+const who=g=>g.names[1-g.me]||'Friend',mine=g=>g.names[g.me]||'You';
+// The part of a turn this person still has to do.
+const stage=g=>{const r=replay(g.id,g.turns);return r.over?'over':r.wait?(r.mover===g.me?'wait':'defend'):r.mover===g.me?'move':'wait'};
+const STATE={over:'finished',wait:'waiting',defend:'your turn',move:'your turn'};
+function fillOpp(){const L=Object.values(games).sort((a,b)=>b.at-a.at);
+ $('mO').innerHTML=`<optgroup label="Wrestle a friend"><option value="*new">Challenge a friend…</option>${L.map(g=>`<option value="*${g.id}">${esc(who(g))}: ${STATE[stage(g)]}</option>`).join('')}</optgroup><optgroup label="Schools">${opts(rivals())}</optgroup>`;
+ $('mO').value=duel?games[duel.id]?'*'+duel.id:'*new':school}
+const noHash=()=>{if(location.hash)history.replaceState(null,'',location.pathname+location.search)};
+function leaveDuel(){noHash();if(!duel)return;duel=null;busy=false;$('duel').hidden=true;$('solo').hidden=false;fillOpp()}
+function openDuel(k,byLink){if(!byLink)noHash();const g=games[k];duel=g?{...g,turns:[...g.turns],names:[...g.names]}:{id:crypto.getRandomValues(new Uint32Array(1))[0]>>>8,me:0,turns:[],names:[cleanName(store(NKEY)),''],seen:0};mt=null;day=null;fillOpp();if(tab!=='match')show('match');else duelHome()}
+function readHash(){const h=location.hash.slice(1);if(!h)return;if(h==='challenge')return openDuel('new');if(!h.startsWith('c='))return;
+ let g;try{g=decodeDuel(h.slice(2))}catch(e){return duelError(e.message==='version'?'This challenge was made with a different version of the app. Reload the page. If that doesn’t help, start a new challenge.':'This link is incomplete or damaged. Ask your friend to send it again, or to use Copy link.')}
+ const r=replay(g.id,g.turns),old=games[g.id];
+ if(old){const a=old.turns,b=g.turns,n=Math.min(a.length,b.length);
+  // A stored turn may be ahead of the link, or the same turn may have been answered here already.
+  for(let i=0;i<n;i++)if(a[i][0]!==b[i][0]||(a[i][1]!==b[i][1]&&a[i][1]!==3&&b[i][1]!==3))return duelError('This link doesn’t match the match on this phone. Ask your friend to send the latest link.');
+  const size=t=>t.length*2-(t.length&&t[t.length-1][1]===3);if(size(b)>size(a))old.turns=b;keep(old);return openDuel(g.id,1)}
+ // New to this phone: the link was sent by whoever moved last, or by the defender who finished the match.
+ const last=g.turns.length-1,me=r.wait?1-r.mover:last%2;games[g.id]={...g,me,seen:Math.max(0,r.n-1),at:0};
+ if(!store(NKEY))store(NKEY,g.names[me]);keep(games[g.id]);openDuel(g.id,1)}
+function duelError(t){leaveDuel();show('match');$('solo').hidden=true;$('duel').hidden=false;cap('This challenge can’t be opened.');$('duel').innerHTML=`<h2>This challenge can’t be opened</h2><p>${t}</p><div class="row"><button class="go" data-x="new">Start a new challenge</button><button data-x="leave">Wrestle a school</button></div>`}
+// Poses for one exchange. The person on the left of the screen is always the person holding this phone.
+function film(ev){const S=SEQ[ev.id],flat=ev.from.flat,mat=ev.from.pos==='mat',bot=ev.place==='bot',pre=['snap','drag','throw'].includes(ev.id)?['tie']:[];
+ const seq=[...pre,...(ev.ok?S[0]:ev.ctr&&S[2]?S[2]:S[1]||[mat?(flat?'flat':'top'):'neutral'])],top=bot?1-ev.i:ev.i,ro=[top,1-top];
+ if(ev.fall||ev.nf&&!['half','cradle','throw'].includes(ev.id))seq.push('pin');else if(!ev.nf&&ev.to.pos==='mat'&&ev.to.flat)seq.push(ev.to.ctl===top?'flat':'flat~');return{seq,ro}}
+const line2=(ev,g)=>{const n=E[ev.id].name.toLowerCase(),a=g.names[ev.i],b=g.names[1-ev.i];if(ev.fall)return`${a} hits the ${n} and gets the pin!`;if(ev.id==='cut')return`${a} lets ${b} up. Escape ${b}, 1.`;
+ const p=ev.pts.map(q=>`${q[2]} ${g.names[q[0]]}, ${q[1]}`).join('. ');if(ev.ok)return ev.id==='breakdown'?`${a} breaks ${b} down flat.`:ev.id==='base'?`${a} gets back to hands and knees.`:`${a} hits the ${n}. ${p}.`;return ev.ctr?`${b} stops the ${n} and scores. ${p}.`:`${b} stops the ${n}.`};
+const read2=(ev,g)=>{if(ev.read===null)return'';const d=DUEL[ev.place].def[ev.d][0].toLowerCase(),w=DUEL.why[ev.id][ev.read?0:1],b=ev.i===g.me?who(g)+' chose':'You chose';
+ return`${b} “${d}”: ${ev.read?'the right read':'not the best read'}. ${w}${ev.read&&ev.ok?' It still got through this time.':!ev.read&&!ev.ok?' It could have worked, but not this time.':''}`};
+const board2=(g,sc,n)=>board({sc:HOME,name:mine(g)},{sc:'tiger2',name:who(g)},sc[g.me],sc[1-g.me],Math.min(n+(replay(g.id,g.turns.slice(0,n)).over?0:1),DUEL.max),'of '+(n>=DUEL.limit?DUEL.max:DUEL.limit));
+function duelHome(){const g=duel;if(!g)return;busy=false;$('solo').hidden=true;$('duel').hidden=false;setF(0,HOME,'rookie');setF(1,'tiger2','rookie');
+ const r=replay(g.id,g.turns);
+ if(inClaude){board({sc:HOME,name:'AHS Tigers'},{sc:'tiger2',name:'Your friend'});cap('Challenges run on the website.');$('duel').innerHTML=`<h2>Challenge a friend</h2><p>Challenges run on the public website, so your friend can open them without an account.</p><div class="send"><a href="${SITE}#challenge">Open the website</a><button data-x="leave">Wrestle a school</button></div>`;return}
+ if(g.seen<r.n)return showExchange(g,r,r.evs[g.seen]);
+ rest(r);board2(g,r.score,r.n);if(!g.turns.length)board({sc:HOME,name:g.names[0]||'You'},{sc:'tiger2',name:g.names[1]||'Your friend'});duelPanel(g,r)}
+function rest(r){if(!st)return;const a=r.ctl<0?0:r.ctl===duel.me?0:1;st.speed=slow(.5,1.5);st.load([[r.pos==='mat'?(r.flat?'flat':'top'):'neutral',.2,null]],[a,1-a],{fresh:true})}
+function showExchange(g,r,ev){busy=true;const before=g.seen?r.evs[g.seen-1].score:[0,0];board2(g,before,g.seen);
+ cap(`${g.names[ev.i]}: ${E[ev.id].name.toLowerCase()}`);$('duel').innerHTML=`<div class="ex"><b>${esc(g.names[ev.i])} tried: ${E[ev.id].name.toLowerCase()}</b><span>Watch what happens.</span></div>`;
+ const done=()=>{if(duel!==g||tab!=='match')return;busy=false;g.seen++;if(games[g.id])keep(g);const q=ev.pts.reduce((a,p)=>a+(p[0]===ev.pts[0][0]?p[1]:0),0);if(ev.fall)pop('Pin!');else if(q)pop('+'+q);
+  board2(g,ev.score,g.seen);cap(line2(ev,g));if(g.seen<r.n)return setTimeout(()=>duel===g&&tab==='match'&&duelHome(),1800);duelPanel(g,r)};
+ if(!st)return done();const f=film(ev),v=f.ro.map(k=>k===g.me?0:1),a=ev.from.ctl<0?null:ev.from.ctl===g.me?0:1;st.speed=slow(.5,1.45);
+ st.load([[ev.from.pos==='mat'?(ev.from.flat?'flat':'top'):'neutral',.2,null]],a===null?[v[0],v[1]]:[a,1-a],{fresh:true,onEnd:()=>{if(duel!==g||tab!=='match')return;st.load(f.seq.map((k,i)=>[k,i===f.seq.length-1?.6:.22,null]),v,{onEnd:done})}})}
+const last2=(g,r)=>{const ev=r.evs[r.n-1];return ev?`<div class="ex"><b>${esc(line2(ev,g))}</b><span>${esc(read2(ev,g))}</span></div>`:''};
+const link=(g,t)=>(location.protocol==='file:'||location.hostname==='localhost'?location.href.split('#')[0]:SITE)+'#c='+encodeDuel({id:g.id,turns:t,names:[g.names[0]||'Tiger',g.names[1]||'Friend']});
+function message(g,t){const r=replay(g.id,t),s=`${r.score[g.me]}–${r.score[1-g.me]}`,u=link(g,t);
+ if(r.over)return[u,`${r.over.w<0?`We drew ${s}.`:r.over.w===g.me?`I won ${s}!`:`You won ${r.score[1-g.me]}–${r.score[g.me]}!`} See how it ended: ${u}`];
+ return[u,t.length===1?`${mine(g)} challenges you to a wrestling match! Pick your defense: ${u}`:`Your turn. ${r.score[0]===r.score[1]?`It’s ${s}.`:r.score[g.me]>r.score[1-g.me]?`I lead ${s}.`:`You lead ${r.score[1-g.me]}–${r.score[g.me]}.`} ${u}`]}
+const sendBox=()=>`<div class="send"><a id="dT" href="#">Text it</a><button id="dC" type="button">Copy link</button></div><p class="err" id="dE" role="alert"></p>`;
+function wireSend(g,t,sent){const set=()=>{const m=message(g,t);$('dT').href='sms:?&body='+encodeURIComponent(m[1]);return m};set();
+ const ok=()=>{for(const[i,k]of[['dY',0],['dF',1]])if($(i)&&!g.names[k]){$(i).setAttribute('aria-invalid',true);$(i).focus();$('dE').textContent=k?'Add your friend’s name first.':'Add your name first.';return false}return true};
+ for(const[i,k]of[['dY',0],['dF',1]])if($(i))$(i).oninput=e=>{g.names[k]=cleanName(e.target.value);e.target.removeAttribute('aria-invalid');$('dE').textContent='';$('nm'+(k?'B':'A')).textContent=g.names[k]||(k?'Your friend':'You');set()};
+ $('dT').onclick=e=>{if(!ok())return e.preventDefault();setTimeout(sent,500)};
+ $('dC').onclick=async()=>{if(!ok())return;const m=set();let y=false;try{await navigator.clipboard.writeText(m[1]);y=true}catch(e){const a=document.createElement('textarea');a.value=m[1];document.body.append(a);a.select();try{y=document.execCommand('copy')}catch(e){}a.remove()}
+  if(!y){$('dE').innerHTML='Copying didn’t work. Press and hold this link to copy it:<br><span style="overflow-wrap:anywhere;user-select:all;font-weight:400"></span>';$('dE').lastChild.textContent=m[0];return}
+  $('dC').textContent='Copied';setTimeout(sent,900)}}
+function duelPanel(g,r){const D=$('duel'),f=esc(who(g)),leave='<div class="row"><button data-x="leave">Wrestle a school instead</button></div>',first=!g.turns.length;
+ if(r.over){const w=r.over.w,h=w<0?'It’s a draw,':w===g.me?'You win':f+' wins';const[hi,lo]=[...r.score].sort((a,b)=>b-a);cap(`${w<0?'Draw':g.names[w]+' wins'}, ${hi} to ${lo}.`);if(w===g.me)pop('You win!');
+  // Whoever defended last has seen the end first, so they send the result.
+  const tell=r.evs[r.n-1].i!==g.me;D.innerHTML=`${last2(g,r)}<h2>${h} ${hi}–${lo}</h2><p>${r.over.how}.</p>${tell?`<p>${f} hasn’t seen this yet. Send the result.</p>${sendBox()}`:''}<div class="row"><button${tell?'':' class="go"'} data-x="again">Challenge ${f} again</button><button data-x="leave">Wrestle a school</button></div>`;
+  if(tell)wireSend(g,g.turns,()=>{});return}
+ if(r.wait&&r.mover===g.me){cap(`Waiting for ${who(g)}.`);D.innerHTML=`${last2(g,r)}<h2>Waiting for ${f}</h2><p>You picked the ${E[r.id].name.toLowerCase()}. When ${f} answers, open the new link they send you.</p><p class="dim">Didn’t get there? Send it again.</p>${sendBox()}<div class="row"><button data-x="leave">Wrestle a school</button><button data-x="drop">Remove this challenge</button></div>`;return wireSend(g,g.turns,()=>{})}
+ const pl=duelPlace(r);
+ if(r.wait){const T={feet:'You’re both on your feet.',top:`${who(g)} is on top. You’re ${r.flat?'flat on your belly':'on the bottom'}.`,bot:`You’re on top. ${who(g)} is ${r.flat?'flat':'on the bottom'}.`}[pl];cap(g.turns.length===1?`${who(g)} challenges you!`:`${who(g)} has picked a move.`);if(g.turns.length===1&&!g.hi){g.hi=1;pop('Challenge!')}
+  const could=duelMoves(r).filter(k=>k!=='cut'&&k!=='base').map(k=>k==='snap'?'snap down':E[k].name.toLowerCase());
+  D.innerHTML=`${last2(g,r)}<div><h2>Pick your defense</h2><p>${esc(T)} ${f} has picked a move, but you can’t see it yet.</p></div><div class="mv">${DUEL[pl].def.map((d,i)=>`<button data-d="${i}"><b>${d[0]}</b><span>${d[1]}</span></button>`).join('')}</div><p class="dim">It could be a ${could.slice(0,-1).join(', ')} or ${could[could.length-1]}. First to ${DUEL.goal} points wins, or whoever leads after ${DUEL.limit} exchanges.</p>${leave}`;return}
+ const at={feet:'You’re on your feet',top:r.flat?'You’re on top, and they’re flat':'You’re on top',bot:r.flat?'You’re flat on your belly':'You’re on the bottom'}[pl],worth={feet:'Worth 3',half:'Worth 2 to 4',cradle:'Worth 2 to 4',breakdown:'No points, but it sets up a turn or a pin',cut:'Gives them 1, then back to your feet',standup:'Worth 1',sitout:'Worth 1',switch:'Worth 2, and you end up on top',base:'No points, but makes your next escape easier'};
+ const good=(k)=>{const m=DUEL[pl].mv[k];if(k==='cut'||k==='base')return'';const b=m.hit.indexOf(Math.min(...m.hit));return`. Stopped by “${DUEL[pl].def[b][0].toLowerCase()}”`};
+ if(g.draft===undefined){cap(first?'Pick your first move.':'Your move.');
+  D.innerHTML=`${last2(g,r)}<div><h2>${first?'Challenge a friend':'Your move'}</h2><p>${first?`Pick a move, then text it to a friend. They choose a defense without seeing it. First to ${DUEL.goal} points wins, or whoever leads after ${DUEL.limit} exchanges.`:`${at}. ${f} won’t see what you pick until they’ve chosen a defense.`}</p></div><div class="mv">${duelMoves(r).map((k,i)=>`<button data-o="${i}"><b>${E[k].name}</b><span>${worth[k]||worth[pl]}${good(k)}</span></button>`).join('')}</div>${leave}`;return}
+ const id=duelMoves(r)[g.draft],t=[...g.turns,[g.draft,3]];cap(`${E[id].name}. Now send it.`);
+ D.innerHTML=`<div><h2>${E[id].name}</h2><p>${first?'Who are you wrestling? Nicknames are best, because names are part of the link.':`Send it to ${f}. They won’t see your move until they’ve picked a defense.`}</p></div>${first?`<div class="nm"><label>Your name<input id="dY" maxlength="12" autocomplete="off" value="${esc(g.names[0])}"></label><label>Friend’s name<input id="dF" maxlength="12" autocomplete="off" value="${esc(g.names[1])}"></label></div>`:''}${sendBox()}<p class="dim">Text it opens your messages. You choose who gets it.</p><div class="row"><button data-x="undo">Change my move</button></div>`;
+ wireSend(g,t,()=>{if(duel!==g||g.draft===undefined)return;if(first)store(NKEY,g.names[0]);g.turns=t;delete g.draft;keep(g);if(tab==='match')duelHome()})}
+$('duel').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const g=duel,d=b.dataset;
+ if(d.x==='leave'){leaveDuel();$('duel').hidden=true;$('solo').hidden=false;matchHome()}
+ else if(d.x==='new')openDuel('new');
+ else if(d.x==='again'){const n=[g.names[g.me],who(g)];openDuel('new');duel.names=n;duelHome()}
+ else if(d.x==='drop'){delete games[g.id];store(DKEY,{v:DUEL.v,g:games});leaveDuel();matchHome()}
+ else if(d.x==='undo'){delete g.draft;duelPanel(g,replay(g.id,g.turns))}
+ else if(d.o){g.draft=+d.o;duelPanel(g,replay(g.id,g.turns));$('main').scrollTop=0}
+ // A defense is final as soon as it's tapped, and is stored before anything is shown.
+ else if(d.d){const t=g.turns;t[t.length-1]=[t[t.length-1][0],+d.d];keep(g);$('main').scrollTop=0;duelHome()}};
 // Feedback buttons stay hidden until FEEDBACK_URL holds the form's link.
 for(const i of['fbTop','fbBox']){$(i).hidden=!FEEDBACK_URL}
 if(FEEDBACK_URL)$('fbTop').href=$('fbEnd').href=FEEDBACK_URL;
 hot?.snapshot?.(()=>({me,tab}));
 hot?.ready?hot.ready(boot):boot(hot?.data||{});
-window.__app={get st(){return st},get mt(){return mt},act};
+onhashchange=readHash;readHash();
+window.__app={get duel(){return duel},get st(){return st},get mt(){return mt},act};
 }

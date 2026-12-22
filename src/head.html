@@ -84,11 +84,20 @@ dl{margin:0;display:grid;gap:10px}dt{font-weight:700}dd{margin:0}
 .en{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px}.en .bar{height:9px}
 .log{margin:0;padding:0;list-style:none;font-size:15px}.log li{display:grid;grid-template-columns:62px 1fr auto;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
 </style>
+<style>
+#solo,#duel,#duel form{display:grid;gap:14px}#duel h2{font-size:28px}#duel .mv button{grid-template-columns:1fr}#duel .mv button span{font-size:15px}#duel .mv.off{opacity:1}
+.nm{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nm label{display:grid;gap:3px;font-size:14px;color:var(--dim)}.nm input{min-height:48px;width:100%;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:4px 12px;font-size:16px}.nm input[aria-invalid=true]{border-color:var(--red)}
+.send{display:grid;grid-template-columns:1fr 1fr;gap:10px}.send>*{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;font-weight:700;font-size:17px;text-align:center;text-decoration:none;padding:6px 12px}.send a{background:var(--btn);color:#fff;border:2px solid var(--btn)}
+.ex{background:var(--soft);border-radius:14px;padding:12px 14px;display:grid;gap:4px}.ex b{font-size:18px}.err{color:var(--red);font-weight:600}.err:empty{display:none}
+</style>
 <section id="match" hidden>
+ <div id="duel" hidden></div>
+ <div id="solo">
  <div id="setupM"><div class="two"><label>Your style<select id="mA"></select></label><label>Opponent style<select id="mB"></select></label><label>Periods<select id="mL"><option value="120">3 × 2:00</option><option value="90">3 × 1:30</option><option value="60">3 × 1:00</option></select></label><label>Format<select id="mF"><option value="one">Single match</option><option value="day">Three-match bracket</option></select></label></div></div>
  <div class="row"><button id="mGo" class="go">Start match</button><button id="mAuto">Watch it play out</button><span class="dim" id="mInfo"></span></div>
  <div class="en" id="en"></div>
  <div id="ask"></div><div id="why"></div><ol class="log" id="log"></ol>
+ </div>
 </section>
 <style>
 .band{display:flex;gap:8px}.band button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px}.band i{width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}.band button[aria-pressed=true]{border-color:var(--ink);background:var(--soft)}

@@ -24,6 +24,8 @@ const SCHOOLS={
  montgomery:{name:'Montgomery',mascot:'Vikings',suit:'#cf1f2e',trim:'#ffffff',side:'#9aa1ab',mark:'MHS'},
  carrillo:{name:'Maria Carrillo',mascot:'Pumas',suit:'#17492f',trim:'#cdb968',side:'#18181c',mark:'MCHS'}
 };
+// The other Tiger in a challenge between teammates: the same singlet in white. Kept out of the school lists.
+Object.defineProperty(SCHOOLS,'tiger2',{value:{name:'AHS Tigers',mascot:'',suit:'#f4f6fb',trim:'#1f45c4',side:'#d4202f',mark:'AHS',stripes:1}});
 // Lab sequences: [pose, seconds, caption]
 const FX={
  sprawl:[['dl1',.7,'The shot goes in, but there is no surprise and no drive behind it.'],['sp1',.7,'Defender throws the hips back. All that weight lands on the shooter\'s shoulders.'],['fh',.8,'Now the shooter is stuck in a front headlock.'],['gb',.7,'Defender circles to the side.'],['top~',.9,'Go-behind. The shot just cost 3 points.']],
