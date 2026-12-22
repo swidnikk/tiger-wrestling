@@ -676,7 +676,7 @@ const LKEY='ahs-tigers-level',bars=n=>`<svg class="bars" viewBox="0 0 18 16" ari
 let level=1;try{level=Math.min(3,Math.max(1,+localStorage.getItem(LKEY)||1))}catch(e){}
 const allowed=()=>M.filter(m=>LEVEL[m.id]<=level);
 function fillMoves(){const A=allowed();
- $('mv').innerHTML=[...new Set(A.map(m=>m.g))].map(g=>`<optgroup label="${g}">${A.filter(m=>m.g===g).map(m=>`<option value="${m.id}">${mvName(m)} · ${LEVELS[LEVEL[m.id]]}</option>`).join('')}</optgroup>`).join('');
+ $('mv').innerHTML=[...new Set(A.map(m=>m.g))].map(g=>`<optgroup label="${g}">${A.filter(m=>m.g===g).map(m=>`<option value="${m.id}">${mvName(m)}</option>`).join('')}</optgroup>`).join('');
  $('lvl').value=level;$('lvl').setAttribute('aria-valuetext',`${LEVELS[level]}, ${A.length} techniques`);$('lvlF').style.width=$('lvlK').style.left=(level-1)*50+'%';$('lvlK').innerHTML=bars(level);
  $('lvlS').innerHTML=[1,2,3].map(n=>`<span class="${n===level?'on':''}">${bars(n)}${LEVELS[n]}</span>`).join('')}
 function setLevel(n){if(n===level)return;level=n;try{localStorage.setItem(LKEY,n)}catch(e){}
