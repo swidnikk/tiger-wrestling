@@ -32,7 +32,7 @@ Edit the files in `src/`, then run `./build.sh` to rebuild `index.html`.
 | `src/referee.js` | The referee and each hand signal |
 | `src/app.js` | Buttons, matches and simulations |
 
-To change a school's colors, edit `SCHOOLS` in `src/moves.js`.
+The home team is always AHS Tigers. To change a school's colors, edit `SCHOOLS` in `src/moves.js`.
 
 To change a technique's level, edit `LEVEL` in `src/moves.js`.
 
@@ -45,4 +45,4 @@ Run `node test/balance.js` after changing odds. Two equal wrestlers should each 
 - Odds are tuned by hand, not taken from real match data.
 - School colors come from public listings, and the singlets are a best guess.
 - Wrestling styles are invented and say nothing about any real team or athlete.
-- Fan-made. Not an official site of Analy or any other school.
+- Fan-made. Not an official site of AHS or any other school.

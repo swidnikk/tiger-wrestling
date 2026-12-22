@@ -26,10 +26,10 @@ header h1{font-size:clamp(21px,6.2vw,26px);margin-right:auto}
 #navL>:hover{background:var(--soft)}#navL>[aria-current]{background:var(--ink);color:var(--bg)}#navL>a{color:var(--blue);margin-top:6px;box-shadow:0 -4px 0 var(--bg),0 -5px 0 var(--line)}
 #stage{position:relative;overflow:hidden;background:repeating-conic-gradient(from 0deg at 50% 62%,var(--stage) 0 9deg,var(--ray) 9deg 18deg)}
 #stage canvas{display:block;position:absolute;inset:0;cursor:grab}
-.score{position:absolute;top:8px;left:8px;right:8px;display:grid;grid-template-columns:1fr auto 1fr;gap:6px;pointer-events:none;font-family:"Barlow Condensed",sans-serif}
+.score{position:absolute;top:8px;left:8px;right:8px;display:grid;gap:6px;font-family:"Barlow Condensed",sans-serif}
 .who{background:#101a40;color:#fff;border-radius:8px;padding:4px 10px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;line-height:1.1;overflow:hidden}
-.who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who b{font-size:30px;margin-left:auto;font-weight:800;flex:none}.who i{width:12px;height:26px;border-radius:3px;flex:none;border:1px solid #fff8}
-.who.r{flex-direction:row-reverse}.who.r b{margin:0 auto 0 0}
+.who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who b{font-size:30px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}.who b:empty{display:none}.who i{width:12px;height:26px;border-radius:3px;flex:none;border:1px solid #fff8}
+.who.r{flex-direction:row-reverse}
 /* A name with a real menu laid over it, so phones open their own picker */
 .pick{position:relative;cursor:pointer}.pick select{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;color:var(--ink)}.pick svg{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pick:focus-within{outline:3px solid var(--blue);outline-offset:2px}
 h2.pick{display:inline-flex;align-items:center;gap:12px;min-height:44px;max-width:100%;margin-bottom:5px;border-radius:8px}h2.pick svg{width:32px;height:32px;padding:10px 8px;border-radius:50%;background:var(--blue);color:var(--bg)}h2.pick:hover{color:var(--blue)}
@@ -38,7 +38,7 @@ h2.pick{display:inline-flex;align-items:center;gap:12px;min-height:44px;max-widt
 .trk{position:relative;height:36px;margin:0 18px}.trk::before,.trk i{content:"";position:absolute;top:15px;left:0;height:6px;border-radius:3px;background:var(--line);width:100%}.trk i{background:var(--blue);transition:width .2s}
 .trk b{position:absolute;top:0;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:var(--blue);color:var(--bg);display:grid;place-items:center;transition:left .2s}
 .stops{display:flex;justify-content:space-between;font-weight:600;color:var(--dim)}.stops span{display:flex;gap:6px;align-items:center;flex:1}.stops span:nth-child(2){justify-content:center}.stops span:nth-child(3){justify-content:end}.stops .on{color:var(--ink);font-weight:700}
-.teams{grid-template-columns:1fr 1fr;pointer-events:auto}.teams .who{min-height:48px;border:2px solid #fff}.teams .who:hover{background:#1f45c4}.teams .who:focus-within{outline-color:#fff}.teams .who>span{flex:1}.teams .who small{display:block;font:500 13px/1.1 Barlow,system-ui,sans-serif;color:#d5dcf7}.teams .who span span{display:block}.teams .r{text-align:right}.teams svg{width:14px}@media(max-width:480px){.teams .who{padding:4px 8px;gap:6px;font-size:17px}.teams svg{width:11px}.teams .who i{width:9px}}
+.teams{grid-template-columns:1fr 1fr}.teams .end{display:grid;justify-items:center;gap:1px;flex:none}.teams .end b{line-height:.9}.teams .who{min-height:48px;border:2px solid #fff}.teams .pick:hover{background:#1f45c4}.teams .who:focus-within{outline-color:#fff}.teams .who>span:not(.end){flex:1}.teams .who small{display:block;font:500 13px/1.1 Barlow,system-ui,sans-serif;color:#d5dcf7}.teams .who span span{display:block}/* With a score showing, the name takes both lines */.teams.live{grid-template-columns:1fr auto 1fr}.live .who small{display:none}.live .who span span{white-space:normal}.live .clock{display:grid;align-content:center}/* No team changes during a match */.lock .pick{pointer-events:none}.lock svg{display:none}.teams .r{text-align:right}.teams svg{width:14px}@media(max-width:480px){.teams .who{padding:4px 8px;gap:6px;font-size:17px}.teams svg{width:11px}.teams .who i{width:9px}.live.teams{gap:4px;grid-template-columns:minmax(0,.82fr) auto minmax(0,1fr)}.live .who{padding:4px 6px}.live .clock{padding:3px 6px}}
 .clock{background:#fff;color:#101a40;border-radius:8px;padding:3px 10px;text-align:center;font-weight:800;font-size:22px;line-height:1.05}.clock small{display:block;font-size:14px;color:#515a7d}
 .cap{position:absolute;left:8px;right:8px;bottom:8px;pointer-events:none;display:flex;justify-content:center}
 .cap p{background:#fff;color:#101a40;border:2.5px solid #101a40;border-radius:12px;padding:6px 14px;font-weight:600;max-width:560px;text-align:center;line-height:1.3}
@@ -53,8 +53,7 @@ section{display:grid;gap:14px;max-width:760px;margin:auto}
 </style>
 <div class="app">
 <header><h1>AHS Tiger Wrestling</h1><nav class="menu" aria-label="Sections"><button id="nav" aria-expanded="false" aria-controls="navL"><span id="navT">Technique</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></button><div id="navL" hidden><button id="t-lab">Technique</button><button id="t-match">Match</button><button id="t-scoring">Scoring</button><button id="t-plan" hidden>Game plan</button><a id="fbTop" href="#" hidden>Feedback</a></div></nav></header>
-<div id="stage"><div class="score" id="score"></div>
-<div class="score teams" id="teams" hidden><label class="who pick"><i id="swA"></i><span><small>Shown by</small><span id="nmA"></span></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg><select id="labA" aria-label="Shown by"></select></label><label class="who pick r"><i id="swB"></i><span><small>Against</small><span id="nmB"></span></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg><select id="labB" aria-label="Against"></select></label></div>
+<div id="stage"><div class="score teams" id="teams" hidden><div class="who"><i id="swA"></i><span><small id="lbA">Shown by</small><span id="nmA"></span></span><span class="end"><b id="scA"></b></span></div><div class="clock" id="clk" hidden></div><label class="who pick r"><i id="swB"></i><span><small id="lbB">Against</small><span id="nmB"></span></span><span class="end"><b id="scB"></b><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></span><select id="labB" aria-label="Against"></select><select id="mO" aria-label="Opponent team" hidden></select></label></div>
 <div class="tools"><button id="balB" aria-pressed="true">Balance</button><button id="camB">Camera</button><button id="slowB" aria-pressed="true">Slow</button></div><div class="pop" id="pop"></div><div class="cap"><p id="cap" aria-live="polite">Loading the 3D mat…</p></div></div>
 <main id="main">
 <style>
@@ -86,7 +85,7 @@ dl{margin:0;display:grid;gap:10px}dt{font-weight:700}dd{margin:0}
 .log{margin:0;padding:0;list-style:none;font-size:15px}.log li{display:grid;grid-template-columns:62px 1fr auto;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
 </style>
 <section id="match" hidden>
- <div id="setupM"><div class="two"><label>Your school<select id="mC"></select></label><label>Opponent school<select id="mO"></select></label><label>Your style<select id="mA"></select></label><label>Opponent style<select id="mB"></select></label><label>Periods<select id="mL"><option value="120">3 × 2:00</option><option value="90">3 × 1:30</option><option value="60">3 × 1:00</option></select></label><label>Format<select id="mF"><option value="one">Single match</option><option value="day">Three-match bracket</option></select></label></div></div>
+ <div id="setupM"><div class="two"><label>Your style<select id="mA"></select></label><label>Opponent style<select id="mB"></select></label><label>Periods<select id="mL"><option value="120">3 × 2:00</option><option value="90">3 × 1:30</option><option value="60">3 × 1:00</option></select></label><label>Format<select id="mF"><option value="one">Single match</option><option value="day">Three-match bracket</option></select></label></div></div>
  <div class="row"><button id="mGo" class="go">Start match</button><button id="mAuto">Watch it play out</button><span class="dim" id="mInfo"></span></div>
  <div class="en" id="en"></div>
  <div id="ask"></div><div id="why"></div><ol class="log" id="log"></ol>
@@ -115,7 +114,7 @@ dl{margin:0;display:grid;gap:10px}dt{font-weight:700}dd{margin:0}
 .gain{display:grid;gap:8px;margin:0;padding:0;list-style:none}.gain li{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;background:var(--soft);border-radius:12px;padding:8px 12px}.gain li>b{font:800 28px/1 "Barlow Condensed",sans-serif;color:var(--good)}.gain span{display:block;color:var(--dim);font-size:15px;line-height:1.35}
 </style>
 <section id="plan" hidden>
- <div class="two"><label>School<select id="pC"></select></label><label>Start from style<select id="pA"></select></label><label style="grid-column:1/-1">Wrestler name (stays on this device)<input id="pN" maxlength="14" autocomplete="off" style="min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:4px 10px;width:100%"></label></div>
+ <div class="two"><label>Start from style<select id="pA"></select></label><label style="grid-column:1/-1">Wrestler name (stays on this device)<input id="pN" maxlength="14" autocomplete="off" style="min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:4px 10px;width:100%"></label></div>
  <p class="dim">50 is an average JV wrestler. Set these with a coach if you can.</p>
  <div id="sliders"></div>
  <h3>Game plan</h3>
@@ -132,7 +131,7 @@ dl{margin:0;display:grid;gap:10px}dt{font-weight:700}dd{margin:0}
 <style>.foot{max-width:760px;margin:26px auto 0;display:grid;gap:12px;border-top:2px solid var(--line);padding-top:18px}.foot p{overflow-wrap:anywhere}</style>
 <footer class="foot"><div id="fbBox" hidden style="display:grid;gap:12px"><h3>Have an idea or found a problem?</h3><div class="row"><a class="fb" id="fbEnd" href="#">Send feedback</a></div></div>
 <p class="dim">Percentages come from a model tuned by hand, not from real match data. Use them to compare choices. Scoring follows the high school rule book (takedown 3, near fall 2 to 4). Learn throws and turns with a coach.</p>
-<p class="dim">Fan-made. Not an official site of Analy or any other school. School colors come from public listings and the singlets are a best guess. Wrestling styles are invented and say nothing about any real team or athlete.</p></footer>
+<p class="dim">Fan-made. Not an official site of AHS or any other school. School colors come from public listings and the singlets are a best guess. Wrestling styles are invented and say nothing about any real team or athlete.</p></footer>
 </main></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -382,7 +381,7 @@ const ROSTER={
 };
 // Schools: colors from public listings, singlet designs are a best guess. mark is plain lettering, not a logo.
 const SCHOOLS={
- analy:{name:'Analy',mascot:'Tigers',suit:'#1f45c4',trim:'#ffffff',side:'#d4202f',mark:'AHS',stripes:1},
+ analy:{name:'AHS Tigers',mascot:'',suit:'#1f45c4',trim:'#ffffff',side:'#d4202f',mark:'AHS',stripes:1},
  petaluma:{name:'Petaluma',mascot:'Trojans',suit:'#5b2a96',trim:'#ffffff',side:'#ffffff',mark:'PHS'},
  casa:{name:'Casa Grande',mascot:'Gauchos',suit:'#0b7a41',trim:'#ffc42e',side:'#ffc42e',mark:'CG'},
  windsor:{name:'Windsor',mascot:'Jaguars',suit:'#26262b',trim:'#e6b325',side:'#e6b325',mark:'WHS'},
@@ -750,24 +749,28 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const PLAN=false;
 const KEY='ahs-tigers-v1',FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLScLxQHT_LSA72MSiEukXCu0NXekb3ZiIMYEHmtw9rsor-xa4Q/viewform',hot=window.claude?.hot;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(me))}catch(e){}};
-const fresh=(id,sc='analy',name)=>({id,sc,name:name||SCHOOLS[sc].name,s:{...ROSTER[id].s},plan:{...ROSTER[id].plan}});
+// The home team is always AHS Tigers.
+const HOME='analy',fresh=(id,name)=>({id,sc:HOME,name:name||SCHOOLS[HOME].name,s:{...ROSTER[id].s},plan:{...ROSTER[id].plan}});
 const TABS=['lab','match','scoring',...(PLAN?['plan']:[])];
 let me=fresh('rookie'),st=null,tab='lab',mv=M[0],on=[1,1,1],roles=[0,1],lab={},mt=null,busy=false,day=null,simRun=0;
+// myName() is the short form for sentences: "Tiger hits the double leg". The team bar shows the full name.
 // With Game plan off, a wrestler is just their style, so saved ratings can't change results out of sight.
-const you=()=>PLAN?{s:me.s,plan:me.plan}:{s:ROSTER[me.id].s,plan:ROSTER[me.id].plan},myName=()=>PLAN?me.name:SCHOOLS[me.sc].name,hero=id=>({s:ROSTER[id].s,plan:ROSTER[id].plan});
+const you=()=>PLAN?{s:me.s,plan:me.plan}:{s:ROSTER[me.id].s,plan:ROSTER[me.id].plan},myName=()=>PLAN?me.name:'Tiger',hero=id=>({s:ROSTER[id].s,plan:ROSTER[id].plan});
 const boot=d=>{let o=d&&d.me;if(!o)try{o=JSON.parse(localStorage.getItem(KEY));if(!o&&(o=JSON.parse(localStorage.getItem('mat-heroes-v1'))))delete o.name}catch(e){}
- if(o&&ROSTER[o.id]){const f=fresh(o.id,SCHOOLS[o.sc]?o.sc:'analy');me={id:o.id,sc:f.sc,name:String(o.name||f.name).slice(0,14),s:{...f.s,...o.s},plan:{...f.plan,...o.plan}}}
+ if(o&&ROSTER[o.id]){const f=fresh(o.id);me={id:o.id,sc:HOME,name:String(o.sc===HOME&&o.name!=='Analy'&&o.name||f.name).slice(0,14),s:{...f.s,...o.s},plan:{...f.plan,...o.plan}}}
  try{st=new Stage($('stage'))}catch(e){$('cap').textContent='This browser could not start 3D graphics. The text, match and game plan still work.'}
  fill();$('t-plan').hidden=!PLAN;if(d&&d.tab)tab=d.tab;if(!TABS.includes(tab))tab='lab';show(tab)};
 const cap=t=>{$('cap').textContent=t||''};
 const pop=t=>{const e=$('pop');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')};
 const setF=(i,sc,id)=>{if(st&&(st.F[i].id!==id||st.F[i].sc!==sc)){st.F[i].set(sc,id);st.dirty=1}};
-// Technique shows the team bar, where each name is a menu. Match and Game plan show the scoreboard.
-const teams=(a,b)=>{[[a,'A'],[b,'B']].forEach(([t,k])=>{$('sw'+k).style.background=SCHOOLS[t.sc].suit;$('nm'+k).textContent=t.name})};
-const board=(a,b,sa,sb,c,sub)=>{const L=tab==='lab';$('teams').hidden=!L;$('score').hidden=L||tab==='scoring';if(L)return teams(a,b);const n=x=>x===undefined?'':`<b>${x}</b>`;$('score').innerHTML=`<div class="who"><i style="background:${SCHOOLS[a.sc].suit}"></i><span>${esc(a.name)}</span>${n(sa)}</div>${c===undefined?'<span></span>':`<div class="clock">${c}<small>${sub}</small></div>`}<div class="who r"><i style="background:${SCHOOLS[b.sc].suit}"></i><span>${esc(b.name)}</span>${n(sb)}</div>`};
-const R=sc=>({sc,name:SCHOOLS[sc].name}),ME=()=>({sc:me.sc,name:myName()}),OP=sc=>({sc,name:sc===me.sc?'Practice partner':SCHOOLS[sc].name}),on2=()=>OP(mt.os).name;
+// The bar above the wrestlers. The opponent's name is a team menu in Technique, and in Match before and after a match.
+// With scores (sa, sb) and a clock it becomes the scoreboard.
+const board=(a,b,sa,sb,c,sub)=>{const L=tab==='lab',T=$('teams'),live=c!==undefined,lock=!L&&(tab!=='match'||$('setupM').hidden);T.hidden=tab==='scoring';T.classList.toggle('live',live);T.classList.toggle('lock',lock);
+ [[a,'A',sa,L?'Shown by':'Home'],[b,'B',sb,L?'Against':'Opponent']].forEach(([t,k,n,l])=>{$('sw'+k).style.background=SCHOOLS[t.sc].suit;$('nm'+k).textContent=t.name;$('sc'+k).textContent=n===undefined?'':n;$('lb'+k).textContent=l});
+ $('labB').hidden=!L;$('mO').hidden=L||lock;$('clk').hidden=!live;if(live)$('clk').innerHTML=`${c}<small>${sub}</small>`};
+const R=sc=>({sc,name:SCHOOLS[sc].name}),ME=()=>({sc:HOME,name:PLAN?me.name:SCHOOLS[HOME].name}),on2=()=>SCHOOLS[mt.os].name;
 const opts=(o,s)=>Object.entries(o).map(([k,n])=>`<option value="${k}"${k===s?' selected':''}>${esc(n)}</option>`).join('');
-const names=()=>Object.fromEntries(Object.entries(ROSTER).map(([k,r])=>[k,r.name])),schools=()=>Object.fromEntries(Object.entries(SCHOOLS).map(([k,s])=>[k,`${s.name} ${s.mascot}`]));
+const names=()=>Object.fromEntries(Object.entries(ROSTER).map(([k,r])=>[k,r.name])),rivals=()=>Object.fromEntries(Object.entries(SCHOOLS).filter(([k])=>k!==HOME).map(([k,s])=>[k,`${s.name} ${s.mascot}`]));
 
 // The level slider decides which techniques are in the menu and in random play.
 const LKEY='ahs-tigers-level',bars=n=>`<svg class="bars" viewBox="0 0 18 16" aria-hidden="true">${[[1,6],[7,10],[13,15]].map(([x,h],i)=>`<rect class="${i<n?'on':''}" x="${x}" y="${16-h}" width="4" height="${h}" rx="1"/>`).join('')}</svg>`;
@@ -781,7 +784,7 @@ function setLevel(n){if(n===level)return;level=n;try{localStorage.setItem(LKEY,n
  fillMoves();lab.bag=shuffled();if(LEVEL[mv.id]<=level){$('mv').value=mv.id;lab.bag=lab.bag.filter(k=>k!==mv.id);if(lab.wait){stopNext();playNext()}}else openMove(lab.bag[0])}
 function fill(){
  fillMoves();
- for(const i of['labA','labB','mC','mO','pC'])$(i).innerHTML=opts(schools());$('mA').innerHTML=$('pA').innerHTML=opts(names(),me.id);$('mB').innerHTML=opts(Object.fromEntries(Object.entries(names()).filter(([k])=>k!=='rookie')),'dropwire');$('mC').value=$('pC').value=me.sc;$('mO').value='petaluma';$('labB').value='petaluma';
+ for(const i of['labB','mO'])$(i).innerHTML=opts(rivals());$('mA').innerHTML=$('pA').innerHTML=opts(names(),me.id);$('mB').innerHTML=opts(Object.fromEntries(Object.entries(names()).filter(([k])=>k!=='rookie')),'dropwire');$('mO').value='petaluma';$('labB').value='petaluma';
 }
 function show(t){stopNext();tab=t;if(st)st.mode('mat');$('stage').classList.toggle('refs',t==='scoring');for(const k of['lab','match','scoring','plan']){$(k).hidden=k!==t;const b=$('t-'+k);k===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(k===t)$('navT').textContent=b.textContent}$('main').scrollTop=0;
  if(t==='lab')openMove(mv.id);if(t==='match')matchHome();if(t==='plan')planHome();if(t==='scoring')scoringHome()}
@@ -805,7 +808,7 @@ function playNext(){
  if(!lab.bag.length){lab.bag=shuffled();if(lab.bag[0]===mv.id)lab.bag.push(lab.bag.shift())}
  const id=lab.bag[0];cap('Up next: '+mvName(MV[id]));
  lab.wait=setTimeout(()=>{lab.wait=0;if(tab==='lab')openMove(id)},2200)}
-function openMove(id){mv=MV[id];lab.bag=(lab.bag||shuffled()).filter(k=>k!==id);on=[1,1,1];$('mv').value=id;if(!lab.pick){const L=Object.keys(SCHOOLS).slice(1);$('labA').value='analy';$('labB').value=L[M.indexOf(mv)%L.length]}
+function openMove(id){mv=MV[id];lab.bag=(lab.bag||shuffled()).filter(k=>k!==id);on=[1,1,1];$('mv').value=id;if(!lab.pick){const L=Object.keys(SCHOOLS).slice(1);$('labB').value=L[M.indexOf(mv)%L.length]}
  $('mvT').textContent=mvName(mv);$('mvO').textContent=mv.one;$('mvP').innerHTML=`${bars(LEVEL[mv.id])} ${LEVELS[LEVEL[mv.id]]} · ${mv.g} · ${mv.pts}`;$('drill').textContent=mv.drill;$('legal').textContent=mv.legal;drawKeys();run(true,true)}
 function drawKeys(){
  $('keys').innerHTML=mv.keys.map((k,i)=>`<button class="key" role="switch" aria-checked="${!!on[i]}" data-k="${i}"><i></i><b>${k[0]}</b><span>${on[i]?k[1]:k[2]}</span></button>`).join('');
@@ -814,7 +817,7 @@ function drawKeys(){
 function seqNow(){const i=on.findIndex(x=>!x);if(i<0)return mv.ok;const f=mv.keys[i][4];if(f==='bad')return mv.bad;
  if(f==='reset')return[...mv.ok.slice(0,3),['neutral',1,mv.keys[i][2]]];
  return[mv.ok[0],...FX[f].map((s,k)=>k?s:[s[0],s[1],mv.keys[i][2]])]}
-function run(play=true,fr){stopNext();const A=$('labA').value,B=$('labB').value,sw=mv.swap&&mv.id!=='sprawl';
+function run(play=true,fr){stopNext();const A=HOME,B=$('labB').value,sw=mv.swap&&mv.id!=='sprawl';
  // the person doing the technique is always on the left of the board
  const me0=mv.id==='sprawl'?1:sw?1:0;roles=me0?[1,0]:[0,1];setF(0,A,mv.a);setF(1,B,mv.b);board(R(A),R(B));
  const s=seqNow();lab.s=s;if(!st)return cap(s[0][2]);
@@ -823,7 +826,7 @@ $('mv').onchange=e=>openMove(e.target.value);
 $('lvl').oninput=e=>setLevel(+e.target.value);
 // Some phones only let you drag a slider, so a tap on a stop works too.
 $('lvl').onclick=e=>{if(!e.detail)return;const b=$('lvlBox').getBoundingClientRect(),x=(e.clientX-b.left-18)/(b.width-36);setLevel(x<.25?1:x<.75?2:3);$('lvl').value=level};
-$('labA').onchange=$('labB').onchange=()=>{lab.pick=1;run()};
+$('labB').onchange=()=>{lab.pick=1;run()};
 $('keys').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const i=+b.dataset.k;on=on.map((x,j)=>j===i?+!x:1);drawKeys();$('keys').children[i].focus({preventScroll:true});run()};
 $('play').onclick=()=>{if(!st)return;if(lab.wait){stopNext();$('play').textContent='Replay';return}if(st.play){st.play=false;$('play').textContent='Play'}else if(st.t>=st.len)run(true,true);else{st.play=true;$('play').textContent='Pause'}};
 $('scrub').oninput=e=>{if(!st)return;stopNext();st.play=false;$('play').textContent='Play';st.seek(e.target.value/1000*st.len)};
@@ -838,14 +841,13 @@ setInterval(()=>{if(tab!=='lab'||!st||!st.F[0].bal)return;if(document.activeElem
 // Match -------------------------------------------------------------------------
 const PN=['','Period 1','Period 2','Period 3','Overtime','Tiebreak 1','Tiebreak 2','Ultimate'],ROUND=['Quarterfinal','Semifinal','Final'];
 const opp=()=>$('mB').value,mm=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-const sb=()=>board(ME(),OP(mt.os),mt.m.score[0],mt.m.score[1],mm(mt.m.clock),PN[mt.m.period]);
+const sb=()=>board(ME(),R(mt.os),mt.m.score[0],mt.m.score[1],mm(mt.m.clock),PN[mt.m.period]);
 function matchHome(){busy=false;if(mt&&!mt.m.over){setF(0,me.sc,me.id);setF(1,mt.os,mt.o);sb();if(st)st.load([[idle(),.2,'']],[mt.m.ctl===1?1:0,mt.m.ctl===1?0:1],{fresh:true});$('mGo').textContent='Restart match';if(!mt.auto)next();else{mt.auto=false;next()}return}
- $('mA').value=me.id;$('mC').value=me.sc;home2()}
-function home2(){$('setupM').hidden=false;const o=opp(),os=$('mO').value;setF(0,me.sc,me.id);setF(1,os,o);board(ME(),OP(os),0,0,mm(+$('mL').value),'Ready');cap('Pick an opponent, then start the match.');if(st){st.load([['neutral',.3,'']],[0,1],{fresh:true});st.snapCam=1}
+ $('mA').value=me.id;home2()}
+function home2(){$('setupM').hidden=false;const o=opp(),os=$('mO').value;setF(0,me.sc,me.id);setF(1,os,o);board(ME(),R(os));cap('Pick an opponent, then start the match.');if(st){st.load([['neutral',.3,'']],[0,1],{fresh:true});st.snapCam=1}
  $('ask').innerHTML=`<div class="why"><h3>This opponent: ${ROSTER[o].name.toLowerCase()}</h3><p>${ROSTER[o].blurb}</p>${scout(o)}</div>`;$('why').innerHTML='';$('log').innerHTML='';$('en').innerHTML='';$('mGo').textContent='Start match';$('mInfo').textContent=day?ROUND[day.r]:''}
 const scout=o=>{const s=Object.entries(ROSTER[o].s).sort((a,b)=>b[1]-a[1]),lo=s.slice(-2).map(x=>SK[x[0]].toLowerCase()),hi=s.slice(0,2).map(x=>SK[x[0]].toLowerCase());return`<p><b>Strong:</b> ${hi.join(', ')}. <b>Weak:</b> ${lo.join(', ')}.</p>`};
-$('mA').onchange=e=>{me=fresh(e.target.value,me.sc,myName());save();mt=null;day=null;home2()};$('mC').onchange=e=>{school(e.target.value);mt=null;day=null;home2()};$('mB').onchange=$('mO').onchange=()=>{mt=null;day=null;home2()};$('mL').onchange=$('mF').onchange=()=>{mt=null;day=null;home2()};
-const school=sc=>{if(me.name===SCHOOLS[me.sc].name)me.name=SCHOOLS[sc].name;me.sc=sc;save()};
+$('mA').onchange=e=>{me=fresh(e.target.value,me.name);save();mt=null;day=null;home2()};$('mB').onchange=$('mO').onchange=()=>{mt=null;day=null;home2()};$('mL').onchange=$('mF').onchange=()=>{mt=null;day=null;home2()};
 function start(auto){$('mA').value=me.id;
  if($('mF').value==='day'){if(!day||day.done){const pool=Object.keys(ROSTER).filter(k=>k!=='rookie'&&k!==me.id).sort(()=>Math.random()-.5);const sc=Object.keys(SCHOOLS).filter(k=>k!==me.sc).sort(()=>Math.random()-.5);day={r:0,e:100,pool:pool.slice(0,3),sc}}$('mB').value=day.pool[day.r];$('mO').value=day.sc[day.r]}else day=null;
  mt={o:opp(),os:$('mO').value,auto,rows:[]};mt.m=new Match(you(),hero(mt.o),{len:+$('mL').value,e0:day?day.e:100,e1:day?[100,92,86][day.r]:100});setF(0,me.sc,me.id);setF(1,mt.os,mt.o);busy=false;
@@ -918,20 +920,19 @@ function showSignal(id){sigId=id;if(id.startsWith('near'))nf=id;for(const e of d
 // The wrestlers do the move, then the referee signals it.
 function showMove(id){if(!st)return;const g=id==='near2'?nf:id,[P0,who]=ACTION[id];st.mode('mat');setF(0,'analy','rookie');setF(1,'petaluma','metronome');cap(E2[id]);st.speed=.75;
  st.load(P0.map((k,i)=>[k,i===P0.length-1?1.1:.4,null]),who?[1,0]:[0,1],{fresh:true,onEnd:()=>{if(tab==='scoring')showSignal(g)}});st.snapCam=1}
-const E2={takedown:'Analy scores a takedown.',reversal:'Analy starts on the bottom and ends up on top.',escape:'Analy starts on the bottom and gets free.',near2:'Analy turns Petaluma and holds the back close to the mat.',fall:'Analy holds both of Petaluma\'s shoulders down.'};
+const E2={takedown:'Tiger scores a takedown.',reversal:'Tiger starts on the bottom and ends up on top.',escape:'Tiger starts on the bottom and gets free.',near2:'Tiger turns Petaluma and holds the back close to the mat.',fall:'Tiger holds both of Petaluma\'s shoulders down.'};
 function scoringHome(){board(ME(),R('petaluma'));showSignal(sigId)}
 for(const [i,r]of[['sideG',false],['sideR',true]])$(i).onclick=()=>{red=r;$('sideG').setAttribute('aria-pressed',!r);$('sideR').setAttribute('aria-pressed',r);showSignal(sigId)};
 $('scoring').onclick=e=>{const b=e.target.closest('[data-g],[data-a]');if(!b)return;b.dataset.g?showSignal(b.dataset.g):showMove(b.dataset.a)};
 
 // Game plan ----------------------------------------------------------------------
 const Q=['attack','setup','pace','choice','top','lead'];
-function planHome(){busy=false;$('pA').value=me.id;$('pC').value=me.sc;$('pN').value=me.name;
+function planHome(){busy=false;$('pA').value=me.id;$('pN').value=me.name;
  $('sliders').innerHTML=Object.entries(SK).map(([k,n])=>`<label class="sl"><span>${n}</span><input type="range" id="s-${k}" min="20" max="90" value="${me.s[k]}"><b id="v-${k}">${me.s[k]}</b></label>`).join('');
  for(const q of Q){const e=$('q-'+q),val=me.plan[q];if(q==='setup'||q==='pace'){const o=[...e.options].map(x=>+x.value);e.value=o.reduce((a,b)=>Math.abs(b-val)<Math.abs(a-val)?b:a);me.plan[q]=+e.value}else e.value=val}
  setF(0,me.sc,me.id);planB();cap(ROSTER[me.id].blurb);if(st){st.load([['neutral',.3,null]],[0,1],{fresh:true});st.snapCam=1}
  if(!$('res').innerHTML)simulate()}
 const planB=()=>{const o=me.sc==='petaluma'?'analy':'petaluma';setF(1,o,'tidewall');board(ME(),R(o))};
-$('pC').onchange=e=>{school(e.target.value);mt=null;$('pN').value=me.name;setF(0,me.sc,me.id);planB()};
 const stale=()=>{simRun++;$('simS').textContent='Settings changed. Run it again.';$('sim').disabled=false;save();if(mt)mt=null};
 $('pA').onchange=e=>{me=fresh(e.target.value,me.sc,me.name);save();mt=null;planHome();simulate()};
 $('pN').oninput=e=>{me.name=e.target.value||SCHOOLS[me.sc].name;save();planB()};
