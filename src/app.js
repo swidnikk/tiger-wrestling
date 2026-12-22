@@ -13,7 +13,9 @@ const boot=d=>{let o=d&&d.me;if(!o)try{o=JSON.parse(localStorage.getItem(KEY));i
 const cap=t=>{$('cap').textContent=t||''};
 const pop=t=>{const e=$('pop');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')};
 const setF=(i,sc,id)=>{if(st&&(st.F[i].id!==id||st.F[i].sc!==sc)){st.F[i].set(sc,id);st.dirty=1}};
-const board=(a,b,sa,sb,c,sub)=>{const n=x=>x===undefined?'':`<b>${x}</b>`;$('score').innerHTML=`<div class="who"><i style="background:${SCHOOLS[a.sc].suit}"></i><span>${esc(a.name)}</span>${n(sa)}</div>${c===undefined?'<span></span>':`<div class="clock">${c}<small>${sub}</small></div>`}<div class="who r"><i style="background:${SCHOOLS[b.sc].suit}"></i><span>${esc(b.name)}</span>${n(sb)}</div>`};
+// Technique shows the team bar, where each name is a menu. Match and Game plan show the scoreboard.
+const teams=(a,b)=>{[[a,'A'],[b,'B']].forEach(([t,k])=>{$('sw'+k).style.background=SCHOOLS[t.sc].suit;$('nm'+k).textContent=t.name})};
+const board=(a,b,sa,sb,c,sub)=>{const L=tab==='lab';$('teams').hidden=!L;$('score').hidden=L;if(L)return teams(a,b);const n=x=>x===undefined?'':`<b>${x}</b>`;$('score').innerHTML=`<div class="who"><i style="background:${SCHOOLS[a.sc].suit}"></i><span>${esc(a.name)}</span>${n(sa)}</div>${c===undefined?'<span></span>':`<div class="clock">${c}<small>${sub}</small></div>`}<div class="who r"><i style="background:${SCHOOLS[b.sc].suit}"></i><span>${esc(b.name)}</span>${n(sb)}</div>`};
 const R=sc=>({sc,name:SCHOOLS[sc].name}),ME=()=>({sc:me.sc,name:me.name}),OP=sc=>({sc,name:sc===me.sc?'Practice partner':SCHOOLS[sc].name}),on2=()=>OP(mt.os).name;
 const opts=(o,s)=>Object.entries(o).map(([k,n])=>`<option value="${k}"${k===s?' selected':''}>${esc(n)}</option>`).join('');
 const names=()=>Object.fromEntries(Object.entries(ROSTER).map(([k,r])=>[k,r.name])),schools=()=>Object.fromEntries(Object.entries(SCHOOLS).map(([k,s])=>[k,`${s.name} ${s.mascot}`]));
@@ -39,7 +41,7 @@ function seqNow(){const i=on.findIndex(x=>!x);if(i<0)return mv.ok;const f=mv.key
  return[mv.ok[0],...FX[f].map((s,k)=>k?s:[s[0],s[1],mv.keys[i][2]])]}
 function run(play=true,fr){const A=$('labA').value,B=$('labB').value,sw=mv.swap&&mv.id!=='sprawl';
  // the person doing the technique is always on the left of the board
- const me0=mv.id==='sprawl'?1:sw?1:0;roles=me0?[1,0]:[0,1];setF(0,A,mv.a);setF(1,B,mv.b);board(R(A),R(B));$('score').hidden=false;
+ const me0=mv.id==='sprawl'?1:sw?1:0;roles=me0?[1,0]:[0,1];setF(0,A,mv.a);setF(1,B,mv.b);board(R(A),R(B));
  const s=seqNow();lab.s=s;if(!st)return cap(s[0][2]);
  st.speed=$('slowB').getAttribute('aria-pressed')==='true'?.4:1;st.load(s,roles,{fresh:fr!==false,play,onStep:(i,c)=>{lab.i=i;cap(c)},onEnd:()=>{$('play').textContent='Replay'}});if(fr!==false)st.snapCam=1;$('play').textContent=play?'Pause':'Play'}
 $('mv').onchange=e=>openMove(e.target.value);$('labA').onchange=$('labB').onchange=()=>{lab.pick=1;run()};
