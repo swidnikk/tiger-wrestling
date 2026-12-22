@@ -1,7 +1,7 @@
 // ---- App -------------------------------------------------------------------
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pc=p=>Math.round(p*100)+'%';
-const KEY='ahs-tigers-v1',FEEDBACK_URL='',hot=window.claude?.hot;
+const KEY='ahs-tigers-v1',FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLScLxQHT_LSA72MSiEukXCu0NXekb3ZiIMYEHmtw9rsor-xa4Q/viewform',hot=window.claude?.hot;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(me))}catch(e){}};
 const fresh=(id,sc='analy',name)=>({id,sc,name:name||SCHOOLS[sc].name,s:{...ROSTER[id].s},plan:{...ROSTER[id].plan}});
 let me=fresh('rookie'),st=null,tab='lab',mv=M[0],on=[1,1,1],roles=[0,1],lab={},mt=null,busy=false,day=null,simRun=0;
