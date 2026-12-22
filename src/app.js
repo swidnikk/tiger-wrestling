@@ -134,7 +134,7 @@ function act(i,id,resp=0,rx){const m=mt.m,sc=[...m.score],per=m.period,clk=m.clo
  const ro=bot?[1-i,i]:[i,1-i];
  const nm=k=>k?on2():myName();
  const tail=[];if(!ev.bell&&!m.over&&!ev.nf&&m.pos==='mat'&&m.flat)tail.push(m.ctl===ro[0]?'flat':'flat~');
- if(ev.nf&&!ev.fall&&!['half','cradle'].includes(id)&&id!=='throw'&&id!=='sitout')tail.push('pin');
+ if(ev.nf&&!ev.fall&&!['half','cradle','throw','fireman','sitout'].includes(id))tail.push('pin');
  const full=[...seq,...tail],line=say(ev,i,nm);cap(`${nm(i)}: ${E[id].name.toLowerCase()}`);
  const done=()=>{busy=false;if(tab!=='match')return;cap(line);const q=ev.pts.filter(p=>p[1]);if(ev.fall)pop('Pin!');else if(q.length)pop('+'+q.reduce((a,p)=>a+(p[0]===q[0][0]?p[1]:0),0));
   explain(ev,i,nm,rx,line);mt.rows.unshift([PN[per].replace('Period ','P')+' '+mm(clk),line,m.score.join('–')]);$('log').innerHTML='<li><b>Clock</b><b>What happened</b><b>Score</b></li>'+mt.rows.map(r=>`<li><span>${r[0]}</span><span>${esc(r[1])}</span><b>${r[2]}</b></li>`).join('');
@@ -247,9 +247,9 @@ function readHash(){const h=location.hash.slice(1);if(!h)return;if(h==='challeng
  if(!store(NKEY))store(NKEY,g.names[me]);keep(games[g.id]);openDuel(g.id,1)}
 function duelError(t){leaveDuel();show('match');$('solo').hidden=true;$('duel').hidden=false;cap('This challenge can’t be opened.');$('duel').innerHTML=`<h2>This challenge can’t be opened</h2><p>${t}</p><div class="row"><button class="go" data-x="new">Start a new challenge</button><button data-x="leave">Wrestle a school</button></div>`}
 // Poses for one exchange. The person on the left of the screen is always the person holding this phone.
-function film(ev){const S=SEQ[ev.id],flat=ev.from.flat,mat=ev.from.pos==='mat',bot=ev.place==='bot',pre=['snap','drag','throw'].includes(ev.id)?['tie']:[];
+function film(ev){const S=SEQ[ev.id],flat=ev.from.flat,mat=ev.from.pos==='mat',bot=ev.place==='bot',pre=['snap','drag','throw','fireman'].includes(ev.id)?['tie']:[];
  const seq=[...pre,...(ev.ok?S[0]:ev.ctr&&S[2]?S[2]:S[1]||[mat?(flat?'flat':'top'):'neutral'])],top=bot?1-ev.i:ev.i,ro=[top,1-top];
- if(ev.fall||ev.nf&&!['half','cradle','throw'].includes(ev.id))seq.push('pin');else if(!ev.nf&&ev.to.pos==='mat'&&ev.to.flat)seq.push(ev.to.ctl===top?'flat':'flat~');return{seq,ro}}
+ if(ev.fall||ev.nf&&!['half','cradle','throw','fireman'].includes(ev.id))seq.push('pin');else if(!ev.nf&&ev.to.pos==='mat'&&ev.to.flat)seq.push(ev.to.ctl===top?'flat':'flat~');return{seq,ro}}
 const line2=(ev,g)=>{const n=E[ev.id].name.toLowerCase(),a=g.names[ev.i],b=g.names[1-ev.i];if(ev.fall)return`${a} hits the ${n} and gets the pin!`;if(ev.id==='cut')return`${a} lets ${b} up. Escape ${b}, 1.`;
  const p=ev.pts.map(q=>`${q[2]} ${g.names[q[0]]}, ${q[1]}`).join('. ');if(ev.ok)return ev.id==='breakdown'?`${a} breaks ${b} down flat.`:ev.id==='base'?`${a} gets back to hands and knees.`:`${a} hits the ${n}. ${p}.`;return ev.ctr?`${b} stops the ${n} and scores. ${p}.`:`${b} stops the ${n}.`};
 const read2=(ev,g)=>{if(ev.read===null)return'';const d=DUEL[ev.place].def[ev.d][0].toLowerCase(),w=DUEL.why[ev.id][ev.read?0:1],b=ev.i===g.me?who(g)+' chose':'You chose';

@@ -10,7 +10,7 @@ const DUEL={v:1,goal:7,limit:16,max:24,
  // hit: chance to work against each of the three defenses. ctr: chance that a miss scores for the defender.
  feet:{
   def:[['Hips back','Ready for leg attacks'],['Head up, elbows in','Ready for snaps and drags'],['Hips in, stay square','Ready for throws']],
-  mv:{double:{hit:[.05,.85,.55],ctr:.2},single:{hit:[.2,.68,.48],ctr:.1},snap:{hit:[.8,.05,.5],ctr:.17},drag:{hit:[.6,.18,.65],ctr:.14},throw:{hit:[.6,.55,.04],ctr:.5}}},
+  mv:{double:{hit:[.05,.85,.55],ctr:.2},single:{hit:[.2,.68,.48],ctr:.1},snap:{hit:[.8,.05,.5],ctr:.17},drag:{hit:[.6,.18,.65],ctr:.14},throw:{hit:[.6,.55,.04],ctr:.5},fireman:{hit:[.06,.42,.8],ctr:.15}}},
  top:{
   def:[['Elbows tight, head up','Ready for the half nelson'],['Kick the legs long','Ready for the cradle'],['Post wide, solid base','Ready to be broken down']],
   mv:{half:{hit:[.03,.4,.3],ctr:.1},cradle:{hit:[.4,.03,.35],ctr:.2},breakdown:{hit:[.75,.75,.1],ctr:0},cut:{hit:[1,1,1],ctr:0}}},
@@ -20,7 +20,7 @@ const DUEL={v:1,goal:7,limit:16,max:24,
  // Why the best defense works, and why the move was open otherwise.
  why:{double:['Hips back takes the legs away.','The hips were close enough to reach.'],single:['With the hips back there is no leg to grab.','The lead leg was there to take.'],
   snap:['With the head up there is nothing to pull down.','The head was forward, so it came straight down.'],drag:['A tight elbow gives no handle.','The arm was loose enough to pull past.'],
-  throw:['Hips in and square can’t be lifted.','The hips were too far away to block the throw.'],half:['A tight elbow closes the door on the half.','The arm was open enough to slide under.'],
+  fireman:['With the hips back there is nothing to load.','The hips were close enough to get under.'],throw:['Hips in and square can’t be lifted.','The hips were too far away to block the throw.'],half:['A tight elbow closes the door on the half.','The arm was open enough to slide under.'],
   cradle:['A long leg can’t be locked to the head.','The knee was close enough to the head to lock.'],breakdown:['A wide post holds the base up.','There was no post on that side.'],
   standup:['Lifting them off the mat stops the stand-up.','Nobody was lifting, so the feet came up.'],sitout:['Following the hips keeps you behind them.','The hips got away first.'],
   switch:['A heavy hip and a tucked arm leave no lever.','The arm was there to use as a lever.'],base:['',''],cut:['','']}};
@@ -37,7 +37,7 @@ function replay(seed,turns){
   ev.ok=r()<Math.max(.03,p);
   const pts=(k,n,w)=>{g.score[k]+=n;ev.pts.push([k,n,w])},hold=(k,f)=>{g.pos='mat';g.ctl=k;g.flat=f},free=()=>{g.pos='neutral';g.ctl=-1;g.flat=false};
   const ctr=!ev.ok&&r()<m.ctr,x=r();
-  if(place==='feet'){if(ev.ok){pts(i,3,'Takedown');hold(i,id==='throw');if(id==='throw'&&x<.4){ev.nf=2;pts(i,2,'Near fall')}}else if(ctr){ev.ctr=1;pts(j,3,'Takedown');hold(j,false)}else free()}
+  if(place==='feet'){if(ev.ok){pts(i,3,'Takedown');hold(i,id==='throw');if(id==='throw'&&x<.4||id==='fireman'&&x<.3){ev.nf=2;pts(i,2,'Near fall')}}else if(ctr){ev.ctr=1;pts(j,3,'Takedown');hold(j,false)}else free()}
   else if(id==='breakdown'){if(ev.ok)g.flat=true}
   else if(id==='cut'){pts(j,1,'Escape');free()}
   else if(place==='top'){if(ev.ok){if(g.flat&&x<.2){ev.nf=ev.fall=1;g.over={w:i,how:'Pin'}}else{ev.nf=x<.7?2:x<.9?3:4;pts(i,ev.nf,'Near fall');g.flat=true}}else if(ctr){ev.ctr=1;pts(j,2,'Reversal');hold(j,false)}}

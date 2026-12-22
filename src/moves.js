@@ -45,6 +45,10 @@ const M=[
  ok:[['tie',.7,'Collar tie. Push in, and wait for them to push back.'],['sn',.5,'They push. Step back and pull the head toward the mat.'],['fh~',.7,'Weight is past their toes, so their hands must catch the mat.'],['gb~',.6,'Keep chest pressure on and circle toward the hip.'],['top',.8,'Spin behind. Takedown, 3 points.']],
  keys:[['Make them push first','You add your pull to their push. Two forces, same direction.','They are sitting back, so you are pulling against their whole weight.',.8,'reset'],['Move your feet as you snap','Stepping back makes the space they fall into.','Your own hips are in the way and they stay on their feet.',.6,'reset'],['Circle right away','The go-behind is open for about a second.','They recover to their knees, look up and stand.',.5,'reset']],
  drill:'Partner pushes in on a collar tie. Snap and spin behind, 3 × 8 each side. Count one second from snap to hips.',legal:'Pull, do not slap or strike. In a front headlock you need an arm in with the head.'},
+{id:'fireman',g:'On your feet',pts:'3 points, and often near fall',a:'dropwire',b:'metronome',one:'Slide under the arm, load them on your shoulders, tip them over.',
+ ok:[['tie',.6,'Tie up. You need one of their arms.'],['fc1',.7,'Grip behind the elbow and pin that arm to your chest.'],['fc2',.8,'Drop to your knees under them. Head under the armpit, free arm between the legs.'],['fc3',.8,'Hips under your shoulders, back straight. Their weight is now on you, not on their feet.'],['fc4',.5,'Pull the arm down and lift the thigh. They tip over your shoulder.'],['fc5',.9,'Chest on chest. Takedown, 3 points, and maybe near fall too.']],
+ keys:[['Keep the arm','The arm is the handle that tips them over.','They pull the elbow free and square up. There is nothing to load.',.8,'reset'],['Drop your knees under your hips','Being right underneath lets your legs and hips carry the weight.','You reach from too far away, so they sprawl and you hold them up with your arms.',.9,'sprawl'],['Head up, back straight','Looking up keeps your shoulders under their weight and protects your neck.','Your head drops and they push you flat.',.8,'headDown']],
+ drill:'Drop under and load, no finish, 10 each side. Then slow finishes on a crash mat, 3 × 5 each side, with a partner who lets you.',legal:'Tip them to the mat under control and go down with them. Dropping or slamming them is a penalty. Learn it with a coach watching.'},
 {id:'drag',g:'On your feet',pts:'3 points',a:'hairpin',b:'keel',one:'Move their arm across and walk past it.',
  ok:[['tie',.6,'They reach. That arm is a handle.'],['ad1',.6,'One hand on the wrist, the other cupped behind the triceps.'],['ad2',.6,'Pull the arm across and step your hip past theirs.'],['su2',.8,'You are behind them. They are facing the wrong way.'],['mr',.6,'Return them to the mat under control.'],['flat',.5,'Weight forward on the back.'],['top',.7,'Takedown, 3 points.']],
  keys:[['Take the arm they give you','A reaching arm is already moving the way you want.','The elbow is tight to the ribs and will not move.',.8,'reset'],['Step past, do not just pull','You are moving yourself around them, not them around you.','They square up and you are back where you started.',.7,'reset'],['Lock around the waist','Hips decide who has control.','They feel the space, hit the hip and face you again.',.5,'reset']],
@@ -93,7 +97,7 @@ const M=[
 // Levels: 1 Learn, 2 Expand, 3 Advance. Based mainly on USA Wrestling's three-level folkstyle core curriculum,
 // checked against a club curriculum and Welker's youth syllabus. Sources often disagree, so a coach should review these.
 const LEVELS=['','Learn','Expand','Advance'];
-const LEVEL={double:1,sprawl:1,snap:1,standup:1,breakdown:1,half:1,single:2,sitout:2,switch:2,cradle:2,drag:3,throw:3};
+const LEVEL={double:1,fireman:1,sprawl:1,snap:1,standup:1,breakdown:1,half:1,single:2,sitout:2,switch:2,cradle:2,drag:3,throw:3};
 const MV=Object.fromEntries(M.map(m=>[m.id,m]));
 // How each result is shown during a match: [good, bad, countered]
 const SEQ={
@@ -102,6 +106,7 @@ const SEQ={
  single:[['sl1','sl2','sl3','sl4','top'],['sl1','sl2','neutral'],['sl1','fh','gb','top~']],
  snap:[['sn','fh~','gb~','top'],['sn','neutral'],['sn','sl1~','sl4~','top~']],
  drag:[['ad1','ad2','su2','mr','top'],['ad1','neutral'],['ad1','ad2~','su2~','mr~','top~']],
+ fireman:[['fc1','fc2','fc3','fc4','fc5'],['fc1','neutral'],['fc1','fc2','fh','gb','top~']],
  throw:[['hl1','hl2','hl3','hl35','hl4'],['hl1','neutral'],['hl1','hl2','su2~','mr~','top~']],
  breakdown:[['bd1','flat'],['bd1','top']],half:[['hn1','hn2','pin'],['hn1','top'],['bd1','sw1','sw2','top~']],cradle:[['cr1','cr2','cr3'],['cr1','top'],['cr1','sw1','sw2','top~']],
  standup:[['su1','su2','su3','neutral'],['su1','mr','top']],sitout:[['so1','so2','neutral'],['so1','bd1','top'],['so1','sob']],switch:[['sw1','sw2','top~'],['sw1','bd1','top']]
@@ -113,6 +118,7 @@ const RX={
  single:[['Hips square, whizzer in',-.7,'An overhook with square hips keeps your weight on your foot.'],['Push the head down',-.45,'If the head drops, the drive stops.'],['Hop backward',.55,'Hopping straight back is where they want you to go.']],
  snap:[['Hips under you, head up',-.65,'Head over hips means nothing to pull down.'],['Circle and clear the tie',-.45,'No grip, no snap.'],['Push harder',.65,'They wanted your push. You helped them.']],
  drag:[['Elbow in, face them',-.65,'A tight elbow gives them no handle.'],['Drag them back',-.3,'Re-dragging works if you are quick.'],['Leave the arm out',.6,'A long arm is a free ride to your back.']],
+ fireman:[['Sprawl, hips back',-.7,'They can’t load your hips if your hips aren’t there.'],['Pull your elbow in',-.5,'Without your arm they have nothing to tip you with.'],['Lean over their back',.65,'You put your own weight on their shoulders.']],
  throw:[['Hips in, step around',-.8,'Get your hips below theirs and they cannot lift.'],['Drop your level',-.5,'A lower center is hard to throw.'],['Lean on them',.75,'Leaning gives them the push they need.']],
  breakdown:[['Post the hand back out',-.6,'You replace the missing post right away.'],['Stand up right now',-.35,'Moving up beats settling in.'],['Lean away',.5,'You leaned toward the open corner.']],
  half:[['Elbow tight, look away',-.65,'A tight elbow closes the door on the half.'],['Peel the hand off your head',-.5,'No lever on the head, no turn.'],['Grab the leg behind you',.55,'Reaching opens your armpit.']],
