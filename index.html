@@ -48,7 +48,7 @@ section{display:grid;gap:14px;max-width:760px;margin:auto}
 <header><h1>AHS Tiger Wrestling</h1><nav role="tablist" aria-label="Mode"><button id="t-lab" role="tab" aria-selected="true">Technique</button><button id="t-match" role="tab" aria-selected="false">Match</button><button id="t-plan" role="tab" aria-selected="false">Game plan</button></nav><a class="fb" id="fbTop" hidden href="#">Feedback</a></header>
 <div id="stage"><div class="score" id="score"></div>
 <div class="score teams" id="teams" hidden><label class="who pick"><i id="swA"></i><span><small>Shown by</small><span id="nmA"></span></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg><select id="labA" aria-label="Shown by"></select></label><label class="who pick r"><i id="swB"></i><span><small>Against</small><span id="nmB"></span></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg><select id="labB" aria-label="Against"></select></label></div>
-<div class="tools"><button id="balB" aria-pressed="true">Balance</button><button id="camB">Camera</button><button id="slowB" aria-pressed="false">Slow</button></div><div class="pop" id="pop"></div><div class="cap"><p id="cap" aria-live="polite">Loading the 3D mat…</p></div></div>
+<div class="tools"><button id="balB" aria-pressed="true">Balance</button><button id="camB">Camera</button><button id="slowB" aria-pressed="true">Slow</button></div><div class="pop" id="pop"></div><div class="cap"><p id="cap" aria-live="polite">Loading the 3D mat…</p></div></div>
 <main id="main">
 <style>
 .tl{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center}.tl button{padding:6px 12px}
@@ -670,6 +670,8 @@ function show(t){tab=t;for(const k of['lab','match','plan']){$(k).hidden=k!==t;$
 for(const k of['lab','match','plan'])$('t-'+k).onclick=()=>{busy=false;show(k)};
 
 // Technique lab ---------------------------------------------------------------
+// Slow is on to begin with. slow() gives the speed to use: the first number when it's on, the second when it's off.
+const slow=(a,b)=>$('slowB').getAttribute('aria-pressed')==='true'?a:b;
 const mvName=m=>E[m.id]?E[m.id].name:'Sprawl and go behind';
 function openMove(id){mv=MV[id];on=[1,1,1];$('mv').value=id;if(!lab.pick){const L=Object.keys(SCHOOLS).slice(1);$('labA').value='analy';$('labB').value=L[M.indexOf(mv)%L.length]}
  $('mvT').textContent=mvName(mv);$('mvO').textContent=mv.one;$('mvP').textContent=mv.g+' · '+mv.pts;$('drill').textContent=mv.drill;$('legal').textContent=mv.legal;drawKeys();run(true,true)}
@@ -684,7 +686,7 @@ function run(play=true,fr){const A=$('labA').value,B=$('labB').value,sw=mv.swap&
  // the person doing the technique is always on the left of the board
  const me0=mv.id==='sprawl'?1:sw?1:0;roles=me0?[1,0]:[0,1];setF(0,A,mv.a);setF(1,B,mv.b);board(R(A),R(B));
  const s=seqNow();lab.s=s;if(!st)return cap(s[0][2]);
- st.speed=$('slowB').getAttribute('aria-pressed')==='true'?.4:1;st.load(s,roles,{fresh:fr!==false,play,onStep:(i,c)=>{lab.i=i;cap(c)},onEnd:()=>{$('play').textContent='Replay'}});if(fr!==false)st.snapCam=1;$('play').textContent=play?'Pause':'Play'}
+ st.speed=slow(.4,1);st.load(s,roles,{fresh:fr!==false,play,onStep:(i,c)=>{lab.i=i;cap(c)},onEnd:()=>{$('play').textContent='Replay'}});if(fr!==false)st.snapCam=1;$('play').textContent=play?'Pause':'Play'}
 $('mv').onchange=e=>openMove(e.target.value);$('labA').onchange=$('labB').onchange=()=>{lab.pick=1;run()};
 $('keys').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const i=+b.dataset.k;on=on.map((x,j)=>j===i?+!x:1);drawKeys();$('keys').children[i].focus({preventScroll:true});run()};
 $('play').onclick=()=>{if(!st)return;if(st.play){st.play=false;$('play').textContent='Play'}else if(st.t>=st.len)run(true,true);else{st.play=true;$('play').textContent='Pause'}};
@@ -693,7 +695,7 @@ const hop=d=>{if(!st)return;st.play=false;$('play').textContent='Play';const n=M
 $('prev').onclick=()=>hop(-1);$('next').onclick=()=>hop(1);
 $('balB').onclick=e=>{if(!st)return;st.showB=!st.showB;st.dirty=1;e.target.setAttribute('aria-pressed',st.showB)};
 const cams=[[.42,.27],[0,.12],[-.9,.35],[.42,1.35],[3.4,.3]];let ci=0;$('camB').onclick=()=>{if(!st)return;ci=(ci+1)%cams.length;[st.yaw,st.pit]=cams[ci];st.dirty=1};
-$('slowB').onclick=e=>{const v=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',v);if(st)st.speed=v?.4:tab==='match'?1.5:1};
+$('slowB').onclick=e=>{e.target.setAttribute('aria-pressed',!slow(true,false));if(st)st.speed=tab==='match'?slow(.5,1.5):slow(.4,1)};
 setInterval(()=>{if(tab!=='lab'||!st||!st.F[0].bal)return;if(document.activeElement!==$('scrub')||st.play)$('scrub').value=st.t/st.len*1000;
  const h=[0,1].map(i=>{const f=st.F[i],d=Math.round(f.bal.d*100);return`<div><b>${f.R.name}</b>${d>=0?`${d} cm inside base`:f.lean?'Weight is on the opponent':`<span style="color:var(--red)">${f.bal.hull.length?-d+' cm outside base':'Off the mat'}</span>`}</div>`}).join('');if(h!==lab.h)$('balR').innerHTML=lab.h=h},120);
 
@@ -730,7 +732,7 @@ const tip=(id,m)=>{const e=E[id],s=m.setup[0];if(e.kind==='td')return(id==='thro
 $('ask').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const d=b.dataset;
  if(d.c){mt.m.choose(d.c);cap(`You chose ${d.c}.`);settle()}else if(d.m)act(0,d.m);else if(d.r)act(1,mt.id,RX[mt.id][d.r][1],RX[mt.id][d.r]);else if(d.n)start(false)};
 const idle=()=>{const m=mt.m;return m.pos==='mat'?(m.flat?'flat':'top'):m.pos};
-function settle(){const m=mt.m,a=m.ctl===1?1:0;if(!st)return next();busy=true;$('ask').firstElementChild?.parentNode.querySelector('.mv')?.classList.add('off');st.speed=1.5;st.load([[idle(),.35,'']],[a,1-a],{onEnd:()=>{busy=false;if(tab==='match')next()}})}
+function settle(){const m=mt.m,a=m.ctl===1?1:0;if(!st)return next();busy=true;$('ask').firstElementChild?.parentNode.querySelector('.mv')?.classList.add('off');st.speed=slow(.5,1.5);st.load([[idle(),.35,'']],[a,1-a],{onEnd:()=>{busy=false;if(tab==='match')next()}})}
 function act(i,id,resp=0,rx){const m=mt.m,sc=[...m.score],per=m.period,clk=m.clock,pos=m.pos,flat=m.flat,ev=m.act(i,id,resp);busy=true;document.querySelector('#ask .mv')?.classList.add('off');
  const S=SEQ[id],seq=(ev.ok||!E[id].sk?S[0]:ev.ctr&&S[2]?S[2]:S[1]||(E[id].kind==='setup'?S[0]:[pos==='mat'?(flat?'flat':'top'):pos])).slice(),bot=BOTTOM.includes(id);
  // poses with a bottom wrestler list the top wrestler first
@@ -742,7 +744,7 @@ function act(i,id,resp=0,rx){const m=mt.m,sc=[...m.score],per=m.period,clk=m.clo
  const done=()=>{busy=false;if(tab!=='match')return;cap(line);const q=ev.pts.filter(p=>p[1]);if(ev.fall)pop('Pin!');else if(q.length)pop('+'+q.reduce((a,p)=>a+(p[0]===q[0][0]?p[1]:0),0));
   explain(ev,i,nm,rx,line);mt.rows.unshift([PN[per].replace('Period ','P')+' '+mm(clk),line,m.score.join('–')]);$('log').innerHTML='<li><b>Clock</b><b>What happened</b><b>Score</b></li>'+mt.rows.map(r=>`<li><span>${r[0]}</span><span>${esc(r[1])}</span><b>${r[2]}</b></li>`).join('');
   sb();energy();const go=()=>{if(!mt||mt.m!==m||tab!=='match')return;if(ev.bell&&!m.over){cap(`End of ${PN[ev.bell].toLowerCase()}. ${m.score.join(' to ')}.`)}next()};mt.auto?setTimeout(go,st?650:50):go()};
- if(!st)return done();st.speed=$('slowB').getAttribute('aria-pressed')==='true'?.5:mt.auto?1.9:1.45;st.load(full.map((k,j)=>[k,j===full.length-1?.6:.22,null]),ro,{onStep:()=>{},onEnd:done})}
+ if(!st)return done();st.speed=slow(.5,mt.auto?1.9:1.45);st.load(full.map((k,j)=>[k,j===full.length-1?.6:.22,null]),ro,{onStep:()=>{},onEnd:done})}
 function say(ev,i,nm){const n=E[ev.id].name.toLowerCase(),a=nm(i),b=nm(1-i);if(ev.fall)return ev.ctr?`${b} catches ${a} on the back. Pin!`:`${a} hits the ${n} and gets the pin!`;
  const p=ev.pts.map(q=>`${q[2].toLowerCase()} ${nm(q[0])}, ${q[1]}`).join('; ');if(ev.stall&&!ev.pts.length)return`${a} backs up. ${ev.stall}.`;
  if(ev.id==='circle')return`${a} circles and recovers.`+(p?` ${p}.`:'');if(p)return`${ev.ok||!E[ev.id].sk?`${a}: ${n}`:`${a}'s ${n} misses`}. ${p[0].toUpperCase()+p.slice(1)}.`;
