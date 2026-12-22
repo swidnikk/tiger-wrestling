@@ -21,7 +21,9 @@ small,.dim{color:var(--dim);font-size:14px}[hidden]{display:none!important}
 .app{height:100%;display:grid;grid-template:auto minmax(230px,42%) minmax(0,1fr)/minmax(0,1fr)}
 header{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;padding:8px 16px;background:var(--bg)}
 header h1{font-size:clamp(21px,6.2vw,26px);margin-right:auto}
-.fb{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border:2px solid var(--blue);border-radius:10px;color:var(--blue);font-weight:700;text-decoration:none}nav{display:flex;gap:4px;order:3}@media(min-width:900px){nav{order:0}}nav button{border:0;border-radius:8px;padding:6px 12px;background:none}nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.fb{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border:2px solid var(--blue);border-radius:10px;color:var(--blue);font-weight:700;text-decoration:none}.menu{position:relative}.menu>button{display:flex;align-items:center;gap:10px;background:var(--ink);border-color:var(--ink);color:var(--bg)}.menu svg{width:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.menu [aria-expanded=true] svg{rotate:180deg}
+#navL{position:absolute;z-index:20;top:calc(100% + 6px);right:0;width:210px;padding:6px;border:2px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 10px 30px #0006}#navL>*{display:flex;align-items:center;width:100%;min-height:48px;border:0;border-radius:9px;padding:6px 14px;background:none;color:var(--ink);font-weight:600;text-decoration:none}
+#navL>:hover{background:var(--soft)}#navL>[aria-current]{background:var(--ink);color:var(--bg)}#navL>a{color:var(--blue);margin-top:6px;box-shadow:0 -4px 0 var(--bg),0 -5px 0 var(--line)}
 #stage{position:relative;overflow:hidden;background:repeating-conic-gradient(from 0deg at 50% 62%,var(--stage) 0 9deg,var(--ray) 9deg 18deg)}
 #stage canvas{display:block;position:absolute;inset:0;cursor:grab}
 .score{position:absolute;top:8px;left:8px;right:8px;display:grid;grid-template-columns:1fr auto 1fr;gap:6px;pointer-events:none;font-family:"Barlow Condensed",sans-serif}
@@ -50,7 +52,7 @@ section{display:grid;gap:14px;max-width:760px;margin:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{display:grid;gap:3px;font-size:14px;color:var(--dim)}.two select,.two input{color:var(--ink)}
 </style>
 <div class="app">
-<header><h1>AHS Tiger Wrestling</h1><nav role="tablist" aria-label="Mode"><button id="t-lab" role="tab" aria-selected="true">Technique</button><button id="t-match" role="tab" aria-selected="false">Match</button><button id="t-scoring" role="tab" aria-selected="false">Scoring</button><button id="t-plan" role="tab" aria-selected="false" hidden>Game plan</button></nav><a class="fb" id="fbTop" hidden href="#">Feedback</a></header>
+<header><h1>AHS Tiger Wrestling</h1><nav class="menu" aria-label="Sections"><button id="nav" aria-expanded="false" aria-controls="navL"><span id="navT">Technique</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></button><div id="navL" hidden><button id="t-lab">Technique</button><button id="t-match">Match</button><button id="t-scoring">Scoring</button><button id="t-plan" hidden>Game plan</button><a id="fbTop" href="#" hidden>Feedback</a></div></nav></header>
 <div id="stage"><div class="score" id="score"></div>
 <div class="score teams" id="teams" hidden><label class="who pick"><i id="swA"></i><span><small>Shown by</small><span id="nmA"></span></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg><select id="labA" aria-label="Shown by"></select></label><label class="who pick r"><i id="swB"></i><span><small>Against</small><span id="nmB"></span></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg><select id="labB" aria-label="Against"></select></label></div>
 <div class="tools"><button id="balB" aria-pressed="true">Balance</button><button id="camB">Camera</button><button id="slowB" aria-pressed="true">Slow</button></div><div class="pop" id="pop"></div><div class="cap"><p id="cap" aria-live="polite">Loading the 3D mat…</p></div></div>
@@ -781,9 +783,14 @@ function fill(){
  fillMoves();
  for(const i of['labA','labB','mC','mO','pC'])$(i).innerHTML=opts(schools());$('mA').innerHTML=$('pA').innerHTML=opts(names(),me.id);$('mB').innerHTML=opts(Object.fromEntries(Object.entries(names()).filter(([k])=>k!=='rookie')),'dropwire');$('mC').value=$('pC').value=me.sc;$('mO').value='petaluma';$('labB').value='petaluma';
 }
-function show(t){stopNext();tab=t;if(st)st.mode('mat');$('stage').classList.toggle('refs',t==='scoring');for(const k of['lab','match','scoring','plan']){$(k).hidden=k!==t;$('t-'+k).setAttribute('aria-selected',k===t)}$('main').scrollTop=0;
+function show(t){stopNext();tab=t;if(st)st.mode('mat');$('stage').classList.toggle('refs',t==='scoring');for(const k of['lab','match','scoring','plan']){$(k).hidden=k!==t;const b=$('t-'+k);k===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(k===t)$('navT').textContent=b.textContent}$('main').scrollTop=0;
  if(t==='lab')openMove(mv.id);if(t==='match')matchHome();if(t==='plan')planHome();if(t==='scoring')scoringHome()}
-for(const k of['lab','match','scoring','plan'])$('t-'+k).onclick=()=>{busy=false;show(k)};
+for(const k of['lab','match','scoring','plan'])$('t-'+k).onclick=()=>{menu(false,true);busy=false;show(k)};
+// Section menu in the header. Feedback is a plain link in it, so it always opens the form.
+const menu=(open,back)=>{$('navL').hidden=!open;$('nav').setAttribute('aria-expanded',open);if(open)($('navL').querySelector('[aria-current]')||$('t-lab')).focus({preventScroll:true});else if(back)$('nav').focus({preventScroll:true})};
+$('nav').onclick=()=>menu($('navL').hidden);$('fbTop').onclick=()=>setTimeout(()=>menu(false),200);
+document.addEventListener('pointerdown',e=>{if(!$('navL').hidden&&!e.target.closest('.menu'))menu(false)},true);
+document.querySelector('.menu').onkeydown=e=>{if($('navL').hidden)return;if(e.key==='Escape')return menu(false,true);const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();const L=[...$('navL').children].filter(x=>!x.hidden);L[(L.indexOf(document.activeElement)+d+L.length)%L.length].focus()};
 
 // Technique lab ---------------------------------------------------------------
 // Slow is on to begin with. slow() gives the speed to use: the first number when it's on, the second when it's off.

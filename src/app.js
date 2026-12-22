@@ -38,9 +38,14 @@ function fill(){
  fillMoves();
  for(const i of['labA','labB','mC','mO','pC'])$(i).innerHTML=opts(schools());$('mA').innerHTML=$('pA').innerHTML=opts(names(),me.id);$('mB').innerHTML=opts(Object.fromEntries(Object.entries(names()).filter(([k])=>k!=='rookie')),'dropwire');$('mC').value=$('pC').value=me.sc;$('mO').value='petaluma';$('labB').value='petaluma';
 }
-function show(t){stopNext();tab=t;if(st)st.mode('mat');$('stage').classList.toggle('refs',t==='scoring');for(const k of['lab','match','scoring','plan']){$(k).hidden=k!==t;$('t-'+k).setAttribute('aria-selected',k===t)}$('main').scrollTop=0;
+function show(t){stopNext();tab=t;if(st)st.mode('mat');$('stage').classList.toggle('refs',t==='scoring');for(const k of['lab','match','scoring','plan']){$(k).hidden=k!==t;const b=$('t-'+k);k===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(k===t)$('navT').textContent=b.textContent}$('main').scrollTop=0;
  if(t==='lab')openMove(mv.id);if(t==='match')matchHome();if(t==='plan')planHome();if(t==='scoring')scoringHome()}
-for(const k of['lab','match','scoring','plan'])$('t-'+k).onclick=()=>{busy=false;show(k)};
+for(const k of['lab','match','scoring','plan'])$('t-'+k).onclick=()=>{menu(false,true);busy=false;show(k)};
+// Section menu in the header. Feedback is a plain link in it, so it always opens the form.
+const menu=(open,back)=>{$('navL').hidden=!open;$('nav').setAttribute('aria-expanded',open);if(open)($('navL').querySelector('[aria-current]')||$('t-lab')).focus({preventScroll:true});else if(back)$('nav').focus({preventScroll:true})};
+$('nav').onclick=()=>menu($('navL').hidden);$('fbTop').onclick=()=>setTimeout(()=>menu(false),200);
+document.addEventListener('pointerdown',e=>{if(!$('navL').hidden&&!e.target.closest('.menu'))menu(false)},true);
+document.querySelector('.menu').onkeydown=e=>{if($('navL').hidden)return;if(e.key==='Escape')return menu(false,true);const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();const L=[...$('navL').children].filter(x=>!x.hidden);L[(L.indexOf(document.activeElement)+d+L.length)%L.length].focus()};
 
 // Technique lab ---------------------------------------------------------------
 // Slow is on to begin with. slow() gives the speed to use: the first number when it's on, the second when it's off.
