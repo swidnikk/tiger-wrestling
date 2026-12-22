@@ -24,7 +24,7 @@ function fill(){
  const gs=[...new Set(M.map(m=>m.g))];$('mv').innerHTML=gs.map(g=>`<optgroup label="${g}">${M.filter(m=>m.g===g).map(m=>`<option value="${m.id}">${E[m.id]?E[m.id].name:'Sprawl and go behind'}</option>`).join('')}</optgroup>`).join('');
  for(const i of['labA','labB','mC','mO','pC'])$(i).innerHTML=opts(schools());$('mA').innerHTML=$('pA').innerHTML=opts(names(),me.id);$('mB').innerHTML=opts(Object.fromEntries(Object.entries(names()).filter(([k])=>k!=='rookie')),'dropwire');$('mC').value=$('pC').value=me.sc;$('mO').value='petaluma';$('labB').value='petaluma';
 }
-function show(t){tab=t;for(const k of['lab','match','plan']){$(k).hidden=k!==t;$('t-'+k).setAttribute('aria-selected',k===t)}$('main').scrollTop=0;
+function show(t){stopNext();tab=t;for(const k of['lab','match','plan']){$(k).hidden=k!==t;$('t-'+k).setAttribute('aria-selected',k===t)}$('main').scrollTop=0;
  if(t==='lab')openMove(mv.id);if(t==='match')matchHome();if(t==='plan')planHome()}
 for(const k of['lab','match','plan'])$('t-'+k).onclick=()=>{busy=false;show(k)};
 
@@ -32,7 +32,16 @@ for(const k of['lab','match','plan'])$('t-'+k).onclick=()=>{busy=false;show(k)};
 // Slow is on to begin with. slow() gives the speed to use: the first number when it's on, the second when it's off.
 const slow=(a,b)=>$('slowB').getAttribute('aria-pressed')==='true'?a:b;
 const mvName=m=>E[m.id]?E[m.id].name:'Sprawl and go behind';
-function openMove(id){mv=MV[id];on=[1,1,1];$('mv').value=id;if(!lab.pick){const L=Object.keys(SCHOOLS).slice(1);$('labA').value='analy';$('labB').value=L[M.indexOf(mv)%L.length]}
+// While playing, a finished technique leads to a random one. All of them are shown before any repeats.
+// It stays put after showing a mistake, so there is time to compare it with the right way.
+const stopNext=()=>{clearTimeout(lab.wait);lab.wait=0};
+const shuffled=()=>{const a=M.map(m=>m.id);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function playNext(){
+ if(!on.every(Boolean)){$('play').textContent='Replay';return}
+ if(!lab.bag.length){lab.bag=shuffled();if(lab.bag[0]===mv.id)lab.bag.push(lab.bag.shift())}
+ const id=lab.bag[0];cap('Up next: '+mvName(MV[id]));
+ lab.wait=setTimeout(()=>{lab.wait=0;if(tab==='lab')openMove(id)},2200)}
+function openMove(id){mv=MV[id];lab.bag=(lab.bag||shuffled()).filter(k=>k!==id);on=[1,1,1];$('mv').value=id;if(!lab.pick){const L=Object.keys(SCHOOLS).slice(1);$('labA').value='analy';$('labB').value=L[M.indexOf(mv)%L.length]}
  $('mvT').textContent=mvName(mv);$('mvO').textContent=mv.one;$('mvP').textContent=mv.g+' · '+mv.pts;$('drill').textContent=mv.drill;$('legal').textContent=mv.legal;drawKeys();run(true,true)}
 function drawKeys(){
  $('keys').innerHTML=mv.keys.map((k,i)=>`<button class="key" role="switch" aria-checked="${!!on[i]}" data-k="${i}"><i></i><b>${k[0]}</b><span>${on[i]?k[1]:k[2]}</span></button>`).join('');
@@ -41,16 +50,16 @@ function drawKeys(){
 function seqNow(){const i=on.findIndex(x=>!x);if(i<0)return mv.ok;const f=mv.keys[i][4];if(f==='bad')return mv.bad;
  if(f==='reset')return[...mv.ok.slice(0,3),['neutral',1,mv.keys[i][2]]];
  return[mv.ok[0],...FX[f].map((s,k)=>k?s:[s[0],s[1],mv.keys[i][2]])]}
-function run(play=true,fr){const A=$('labA').value,B=$('labB').value,sw=mv.swap&&mv.id!=='sprawl';
+function run(play=true,fr){stopNext();const A=$('labA').value,B=$('labB').value,sw=mv.swap&&mv.id!=='sprawl';
  // the person doing the technique is always on the left of the board
  const me0=mv.id==='sprawl'?1:sw?1:0;roles=me0?[1,0]:[0,1];setF(0,A,mv.a);setF(1,B,mv.b);board(R(A),R(B));
  const s=seqNow();lab.s=s;if(!st)return cap(s[0][2]);
- st.speed=slow(.4,1);st.load(s,roles,{fresh:fr!==false,play,onStep:(i,c)=>{lab.i=i;cap(c)},onEnd:()=>{$('play').textContent='Replay'}});if(fr!==false)st.snapCam=1;$('play').textContent=play?'Pause':'Play'}
+ st.speed=slow(.4,1);st.load(s,roles,{fresh:fr!==false,play,onStep:(i,c)=>{lab.i=i;cap(c)},onEnd:playNext});if(fr!==false)st.snapCam=1;$('play').textContent=play?'Pause':'Play'}
 $('mv').onchange=e=>openMove(e.target.value);$('labA').onchange=$('labB').onchange=()=>{lab.pick=1;run()};
 $('keys').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const i=+b.dataset.k;on=on.map((x,j)=>j===i?+!x:1);drawKeys();$('keys').children[i].focus({preventScroll:true});run()};
-$('play').onclick=()=>{if(!st)return;if(st.play){st.play=false;$('play').textContent='Play'}else if(st.t>=st.len)run(true,true);else{st.play=true;$('play').textContent='Pause'}};
-$('scrub').oninput=e=>{if(!st)return;st.play=false;$('play').textContent='Play';st.seek(e.target.value/1000*st.len)};
-const hop=d=>{if(!st)return;st.play=false;$('play').textContent='Play';const n=Math.max(0,Math.min(lab.s.length-1,(lab.i||0)+d)),k=st.keys.filter(k=>k.i===n);st.stepI=null;st.seek(k[0].t+.01)};
+$('play').onclick=()=>{if(!st)return;if(lab.wait){stopNext();$('play').textContent='Replay';return}if(st.play){st.play=false;$('play').textContent='Play'}else if(st.t>=st.len)run(true,true);else{st.play=true;$('play').textContent='Pause'}};
+$('scrub').oninput=e=>{if(!st)return;stopNext();st.play=false;$('play').textContent='Play';st.seek(e.target.value/1000*st.len)};
+const hop=d=>{if(!st)return;stopNext();st.play=false;$('play').textContent='Play';const n=Math.max(0,Math.min(lab.s.length-1,(lab.i||0)+d)),k=st.keys.filter(k=>k.i===n);st.stepI=null;st.seek(k[0].t+.01)};
 $('prev').onclick=()=>hop(-1);$('next').onclick=()=>hop(1);
 $('balB').onclick=e=>{if(!st)return;st.showB=!st.showB;st.dirty=1;e.target.setAttribute('aria-pressed',st.showB)};
 const cams=[[.42,.27],[0,.12],[-.9,.35],[.42,1.35],[3.4,.3]];let ci=0;$('camB').onclick=()=>{if(!st)return;ci=(ci+1)%cams.length;[st.yaw,st.pit]=cams[ci];st.dirty=1};
