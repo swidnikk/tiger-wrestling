@@ -1,22 +1,26 @@
 // ---- App -------------------------------------------------------------------
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),pc=p=>Math.round(p*100)+'%';
+// Game plan is turned off for now. Set PLAN to true to bring it back.
+const PLAN=false;
 const KEY='ahs-tigers-v1',FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLScLxQHT_LSA72MSiEukXCu0NXekb3ZiIMYEHmtw9rsor-xa4Q/viewform',hot=window.claude?.hot;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(me))}catch(e){}};
 const fresh=(id,sc='analy',name)=>({id,sc,name:name||SCHOOLS[sc].name,s:{...ROSTER[id].s},plan:{...ROSTER[id].plan}});
+const TABS=['lab','match','scoring',...(PLAN?['plan']:[])];
 let me=fresh('rookie'),st=null,tab='lab',mv=M[0],on=[1,1,1],roles=[0,1],lab={},mt=null,busy=false,day=null,simRun=0;
-const you=()=>({s:me.s,plan:me.plan}),hero=id=>({s:ROSTER[id].s,plan:ROSTER[id].plan});
+// With Game plan off, a wrestler is just their style, so saved ratings can't change results out of sight.
+const you=()=>PLAN?{s:me.s,plan:me.plan}:{s:ROSTER[me.id].s,plan:ROSTER[me.id].plan},myName=()=>PLAN?me.name:SCHOOLS[me.sc].name,hero=id=>({s:ROSTER[id].s,plan:ROSTER[id].plan});
 const boot=d=>{let o=d&&d.me;if(!o)try{o=JSON.parse(localStorage.getItem(KEY));if(!o&&(o=JSON.parse(localStorage.getItem('mat-heroes-v1'))))delete o.name}catch(e){}
  if(o&&ROSTER[o.id]){const f=fresh(o.id,SCHOOLS[o.sc]?o.sc:'analy');me={id:o.id,sc:f.sc,name:String(o.name||f.name).slice(0,14),s:{...f.s,...o.s},plan:{...f.plan,...o.plan}}}
  try{st=new Stage($('stage'))}catch(e){$('cap').textContent='This browser could not start 3D graphics. The text, match and game plan still work.'}
- fill();if(d&&d.tab)tab=d.tab;show(tab)};
+ fill();$('t-plan').hidden=!PLAN;if(d&&d.tab)tab=d.tab;if(!TABS.includes(tab))tab='lab';show(tab)};
 const cap=t=>{$('cap').textContent=t||''};
 const pop=t=>{const e=$('pop');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')};
 const setF=(i,sc,id)=>{if(st&&(st.F[i].id!==id||st.F[i].sc!==sc)){st.F[i].set(sc,id);st.dirty=1}};
 // Technique shows the team bar, where each name is a menu. Match and Game plan show the scoreboard.
 const teams=(a,b)=>{[[a,'A'],[b,'B']].forEach(([t,k])=>{$('sw'+k).style.background=SCHOOLS[t.sc].suit;$('nm'+k).textContent=t.name})};
-const board=(a,b,sa,sb,c,sub)=>{const L=tab==='lab';$('teams').hidden=!L;$('score').hidden=L;if(L)return teams(a,b);const n=x=>x===undefined?'':`<b>${x}</b>`;$('score').innerHTML=`<div class="who"><i style="background:${SCHOOLS[a.sc].suit}"></i><span>${esc(a.name)}</span>${n(sa)}</div>${c===undefined?'<span></span>':`<div class="clock">${c}<small>${sub}</small></div>`}<div class="who r"><i style="background:${SCHOOLS[b.sc].suit}"></i><span>${esc(b.name)}</span>${n(sb)}</div>`};
-const R=sc=>({sc,name:SCHOOLS[sc].name}),ME=()=>({sc:me.sc,name:me.name}),OP=sc=>({sc,name:sc===me.sc?'Practice partner':SCHOOLS[sc].name}),on2=()=>OP(mt.os).name;
+const board=(a,b,sa,sb,c,sub)=>{const L=tab==='lab';$('teams').hidden=!L;$('score').hidden=L||tab==='scoring';if(L)return teams(a,b);const n=x=>x===undefined?'':`<b>${x}</b>`;$('score').innerHTML=`<div class="who"><i style="background:${SCHOOLS[a.sc].suit}"></i><span>${esc(a.name)}</span>${n(sa)}</div>${c===undefined?'<span></span>':`<div class="clock">${c}<small>${sub}</small></div>`}<div class="who r"><i style="background:${SCHOOLS[b.sc].suit}"></i><span>${esc(b.name)}</span>${n(sb)}</div>`};
+const R=sc=>({sc,name:SCHOOLS[sc].name}),ME=()=>({sc:me.sc,name:myName()}),OP=sc=>({sc,name:sc===me.sc?'Practice partner':SCHOOLS[sc].name}),on2=()=>OP(mt.os).name;
 const opts=(o,s)=>Object.entries(o).map(([k,n])=>`<option value="${k}"${k===s?' selected':''}>${esc(n)}</option>`).join('');
 const names=()=>Object.fromEntries(Object.entries(ROSTER).map(([k,r])=>[k,r.name])),schools=()=>Object.fromEntries(Object.entries(SCHOOLS).map(([k,s])=>[k,`${s.name} ${s.mascot}`]));
 
@@ -34,9 +38,9 @@ function fill(){
  fillMoves();
  for(const i of['labA','labB','mC','mO','pC'])$(i).innerHTML=opts(schools());$('mA').innerHTML=$('pA').innerHTML=opts(names(),me.id);$('mB').innerHTML=opts(Object.fromEntries(Object.entries(names()).filter(([k])=>k!=='rookie')),'dropwire');$('mC').value=$('pC').value=me.sc;$('mO').value='petaluma';$('labB').value='petaluma';
 }
-function show(t){stopNext();tab=t;for(const k of['lab','match','plan']){$(k).hidden=k!==t;$('t-'+k).setAttribute('aria-selected',k===t)}$('main').scrollTop=0;
- if(t==='lab')openMove(mv.id);if(t==='match')matchHome();if(t==='plan')planHome()}
-for(const k of['lab','match','plan'])$('t-'+k).onclick=()=>{busy=false;show(k)};
+function show(t){stopNext();tab=t;if(st)st.mode('mat');$('stage').classList.toggle('refs',t==='scoring');for(const k of['lab','match','scoring','plan']){$(k).hidden=k!==t;$('t-'+k).setAttribute('aria-selected',k===t)}$('main').scrollTop=0;
+ if(t==='lab')openMove(mv.id);if(t==='match')matchHome();if(t==='plan')planHome();if(t==='scoring')scoringHome()}
+for(const k of['lab','match','scoring','plan'])$('t-'+k).onclick=()=>{busy=false;show(k)};
 
 // Technique lab ---------------------------------------------------------------
 // Slow is on to begin with. slow() gives the speed to use: the first number when it's on, the second when it's off.
@@ -90,20 +94,20 @@ function matchHome(){busy=false;if(mt&&!mt.m.over){setF(0,me.sc,me.id);setF(1,mt
 function home2(){$('setupM').hidden=false;const o=opp(),os=$('mO').value;setF(0,me.sc,me.id);setF(1,os,o);board(ME(),OP(os),0,0,mm(+$('mL').value),'Ready');cap('Pick an opponent, then start the match.');if(st){st.load([['neutral',.3,'']],[0,1],{fresh:true});st.snapCam=1}
  $('ask').innerHTML=`<div class="why"><h3>This opponent: ${ROSTER[o].name.toLowerCase()}</h3><p>${ROSTER[o].blurb}</p>${scout(o)}</div>`;$('why').innerHTML='';$('log').innerHTML='';$('en').innerHTML='';$('mGo').textContent='Start match';$('mInfo').textContent=day?ROUND[day.r]:''}
 const scout=o=>{const s=Object.entries(ROSTER[o].s).sort((a,b)=>b[1]-a[1]),lo=s.slice(-2).map(x=>SK[x[0]].toLowerCase()),hi=s.slice(0,2).map(x=>SK[x[0]].toLowerCase());return`<p><b>Strong:</b> ${hi.join(', ')}. <b>Weak:</b> ${lo.join(', ')}.</p>`};
-$('mA').onchange=e=>{me=fresh(e.target.value,me.sc,me.name);save();mt=null;day=null;home2()};$('mC').onchange=e=>{school(e.target.value);mt=null;day=null;home2()};$('mB').onchange=$('mO').onchange=()=>{mt=null;day=null;home2()};$('mL').onchange=$('mF').onchange=()=>{mt=null;day=null;home2()};
+$('mA').onchange=e=>{me=fresh(e.target.value,me.sc,myName());save();mt=null;day=null;home2()};$('mC').onchange=e=>{school(e.target.value);mt=null;day=null;home2()};$('mB').onchange=$('mO').onchange=()=>{mt=null;day=null;home2()};$('mL').onchange=$('mF').onchange=()=>{mt=null;day=null;home2()};
 const school=sc=>{if(me.name===SCHOOLS[me.sc].name)me.name=SCHOOLS[sc].name;me.sc=sc;save()};
 function start(auto){$('mA').value=me.id;
  if($('mF').value==='day'){if(!day||day.done){const pool=Object.keys(ROSTER).filter(k=>k!=='rookie'&&k!==me.id).sort(()=>Math.random()-.5);const sc=Object.keys(SCHOOLS).filter(k=>k!==me.sc).sort(()=>Math.random()-.5);day={r:0,e:100,pool:pool.slice(0,3),sc}}$('mB').value=day.pool[day.r];$('mO').value=day.sc[day.r]}else day=null;
- mt={o:opp(),os:$('mO').value,auto,rows:[]};mt.m=new Match(you(),hero(mt.o),{len:+$('mL').value,e0:day?day.e:100,e1:day?[100,92,86][day.r]:100});mt.m.w[0].plan=me.plan;setF(0,me.sc,me.id);setF(1,mt.os,mt.o);busy=false;
+ mt={o:opp(),os:$('mO').value,auto,rows:[]};mt.m=new Match(you(),hero(mt.o),{len:+$('mL').value,e0:day?day.e:100,e1:day?[100,92,86][day.r]:100});setF(0,me.sc,me.id);setF(1,mt.os,mt.o);busy=false;
  $('mInfo').textContent=day?ROUND[day.r]:'';$('mGo').textContent='Restart match';$('why').innerHTML='';$('log').innerHTML='';if(st)st.load([['neutral',.4,'']],[0,1],{fresh:true});cap('Whistle.');next()}
 $('mGo').onclick=()=>start(false);$('mAuto').onclick=()=>{if(mt&&!mt.m.over){mt.auto=!mt.auto;if(!busy)next()}else start(true)};
-function energy(){const m=mt.m;$('en').innerHTML=[me.name,on2()].map((n,i)=>`<div>${esc(n)} energy<div class="bar"><i style="width:${m.en[i]}%;background:var(${m.en[i]<40?'--red':'--good'})"></i></div></div>`).join('')}
+function energy(){const m=mt.m;$('en').innerHTML=[myName(),on2()].map((n,i)=>`<div>${esc(n)} energy<div class="bar"><i style="width:${m.en[i]}%;background:var(${m.en[i]<40?'--red':'--good'})"></i></div></div>`).join('')}
 const POS={neutral:'On your feet, apart',tie:'Tied up on your feet',top:'You are on top',flat:'On top, and they are flat',bot:'You are on the bottom',under:'You are flat on your belly'};
 const TIP={fake:'Sets up your next shot',tie:'Opens snaps, drags and a better single',circle:'Get energy back, but risk a stall call',ride:'Burns clock and tires them out',cut:'Gives 1, chases a new 3',hands:'Makes your next escape easier',base:'Get off your belly first'};
 function next(){if(!mt)return;const m=mt.m;$('setupM').hidden=!m.over;sb();energy();$('mAuto').textContent=mt.auto?'Take control':'Watch it play out';if(m.over)return finish();
  if(m.need==='choice'){
   if(m.chooser===0&&!mt.auto){cap(`${PN[m.period]}: your choice.`);$('ask').innerHTML=`<h3>Your choice of position</h3><div class="mv">${[['bottom','Bottom','An escape is worth 1, a reversal 2'],['top','Top','Ride, or turn them for 2 to 4'],...(m.period<4?[['neutral','Neutral','Next takedown is worth 3']]:[])].map(c=>`<button data-c="${c[0]}"><b>${c[1]}</b><span>${c[2]}</span></button>`).join('')}</div>`;return}
-  const k=m.chooser;const c=m.period>4?'bottom':m.w[k].plan.choice;m.choose(c);cap(`${k?on2():me.name} chose ${c}.`);return settle()}
+  const k=m.chooser;const c=m.period>4?'bottom':m.w[k].plan.choice;m.choose(c);cap(`${k?on2():myName()} chose ${c}.`);return settle()}
  const i=m.who();if(mt.auto)return act(i,m.pick(i));
  if(i===0){const L=m.options(0).map(id=>[id,m.chance(0,id)]).sort((a,b)=>(E[b[0]].kind==='setup')-(E[a[0]].kind==='setup'));
   $('ask').innerHTML=`<h3>${POS[m.place(0)]}. Your move.</h3><div class="mv">${L.map(([id,c])=>`<button data-m="${id}"><b>${E[id].name}</b><span>${TIP[id]||tip(id,m)}</span><em>${E[id].sk?pc(c.p):''}</em></button>`).join('')}</div>`}
@@ -119,7 +123,7 @@ function act(i,id,resp=0,rx){const m=mt.m,sc=[...m.score],per=m.period,clk=m.clo
  const S=SEQ[id],seq=(ev.ok||!E[id].sk?S[0]:ev.ctr&&S[2]?S[2]:S[1]||(E[id].kind==='setup'?S[0]:[pos==='mat'?(flat?'flat':'top'):pos])).slice(),bot=BOTTOM.includes(id);
  // poses with a bottom wrestler list the top wrestler first
  const ro=bot?[1-i,i]:[i,1-i];
- const nm=k=>k?on2():me.name;
+ const nm=k=>k?on2():myName();
  const tail=[];if(!ev.bell&&!m.over&&!ev.nf&&m.pos==='mat'&&m.flat)tail.push(m.ctl===ro[0]?'flat':'flat~');
  if(ev.nf&&!ev.fall&&!['half','cradle'].includes(id)&&id!=='throw'&&id!=='sitout')tail.push('pin');
  const full=[...seq,...tail],line=say(ev,i,nm);cap(`${nm(i)}: ${E[id].name.toLowerCase()}`);
@@ -135,10 +139,39 @@ function say(ev,i,nm){const n=E[ev.id].name.toLowerCase(),a=nm(i),b=nm(1-i);if(e
 function explain(ev,i,nm,rx,line){const F=[...ev.F].sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).filter(f=>f[1]).slice(0,5);if(!E[ev.id].sk){$('why').innerHTML='';return}
  $('why').innerHTML=`<div class="why"><h3>Why: ${esc(line)}</h3><p>${E[ev.id].name} by ${esc(nm(i))} had a ${pc(ev.p)} chance. It ${ev.ok?'worked':'did not work'}. Between equals with nothing else going on it is ${ev.even}%.</p>${F.map(f=>`<div class="fx"><span>${i?f[0].replace(/^You set it up/,'They set it up').replace('they saw it coming','you saw it coming').replace(/^They are flat/,'You are flat').replace(/^They still have/,'You still have').replace(/^You are/,'They are').replace(/^Their knee is up near their/,'Your knee is up near your').replace('Their reaction','Your reaction').replace(/^They sit back and wait/,'You sit back and wait').replace(/^They hold/,'You hold'):f[0]}</span><div><i style="background:var(${f[1]>0?'--good':'--red'});width:${Math.min(50,Math.abs(f[1])*1.3)}%;${f[1]>0?'left':'right'}:50%"></i></div><b>${f[1]>0?'+':'−'}${Math.abs(f[1])}</b></div>`).join('')}${rx?`<p><b>Your reaction: ${rx[0].toLowerCase()}.</b> ${rx[2]}</p>`:''}${coach(ev,i)}</div>`}
 function coach(ev,i){if(i)return'';const k=E[ev.id].kind;let t='';if(k==='td'&&!ev.ok&&!ev.setup)t='Next time, fake or win the tie first, then shoot.';else if(ev.id==='throw'&&ev.ctr)t='That is the price of a missed throw. Save it for when you are behind late.';else if(k==='esc'&&!ev.ok&&!ev.setup)t='Win the hands before you stand.';else if(ev.id==='half'&&!ev.ok&&ev.from==='top')t='Break them flat before you reach for the half.';else if(k==='td'&&ev.ok&&ev.setup)t='The setup made that shot.';else if(ev.F.some(f=>f[0]==='Same move again'))t='They have seen this one. Change the attack.';return t?`<p><b>Coach:</b> ${t}</p>`:''}
-function finish(){const m=mt.m,w=m.over.w===0;cap(`${w?me.name:on2()} wins. ${m.over.how}, ${m.score.join(' to ')}.`);pop(w?'You win!':'Match over');busy=false;const s=m.src,sum=(o,k)=>(o[k]||0),ks=[...new Set([...Object.keys(s[0]),...Object.keys(s[1])])];
+function finish(){const m=mt.m,w=m.over.w===0;cap(`${w?myName():on2()} wins. ${m.over.how}, ${m.score.join(' to ')}.`);pop(w?'You win!':'Match over');busy=false;const s=m.src,sum=(o,k)=>(o[k]||0),ks=[...new Set([...Object.keys(s[0]),...Object.keys(s[1])])];
  let nx='';if(day){if(w&&day.r<2){day.r++;day.e=Math.min(100,m.en[0]+58);nx=`<button class="go" data-n="1">Next: ${ROUND[day.r]} against ${SCHOOLS[day.sc[day.r]].name} (you start at ${Math.round(day.e)}% energy)</button>`}else{nx=`<p><b>${w?'You won the bracket.':'Your bracket run ends here.'}</b></p>`;day.done=1}}
  const mine=m.log.filter(e=>e.i===0&&E[e.id].kind==='td'),raw=mine.filter(e=>!e.setup),set=mine.filter(e=>e.setup),f=a=>`${a.filter(e=>e.ok).length} of ${a.length}`;
  $('ask').innerHTML=`<div class="why"><h3>${w?'You won':'You lost'} by ${m.over.how.toLowerCase()}, ${m.score.join('–')}</h3>${ks.map(k=>`<div class="hb"><span>${k}</span><div class="bar"><i style="width:${100*sum(s[0],k)/Math.max(1,sum(s[0],k)+sum(s[1],k))}%"></i></div><b>${sum(s[0],k)}–${sum(s[1],k)}</b></div>`).join('')}<p>Your takedown attempts: ${f(set)} landed with a setup, ${f(raw)} without.</p>${nx}</div>`;$('mGo').textContent=day&&!day.done?'Next match':'New match';$('mAuto').textContent='Watch it play out'}
+
+// Scoring --------------------------------------------------------------------------
+// [signal, points, label, name, what it means, what the referee does, penalties]
+const PTS={
+A:[['takedown',3,'points','Takedown','From your feet, you bring your opponent to the mat and get control.','Three fingers, arm high overhead.'],
+['reversal',2,'points','Reversal','You are on the bottom and go straight to being in control.','Two fingers, then the reversal signal.'],
+['escape',1,'point','Escape','You are on the bottom, break free and face your opponent with nobody in control.','One finger, then the signal for neutral.'],
+['near2','2–4','points','Near fall','You are in control and hold your opponent\'s back close to the mat, about 45 degrees or less. You get a point for each second: 2, 3 or 4. If your opponent is hurt or bleeding after you reach 4, you get 1 more. Each pinning hold scores once.','Swings an arm to count the seconds. When it ends, shows 2, 3 or 4 fingers, then brings the hand across to the far shoulder.'],
+['fall','Pin','ends it','Fall','You hold both of your opponent\'s shoulders to the mat for 2 seconds. The match is over, whatever the score.','Slaps the mat.']],
+B:[['stalling','1–2','points','Stalling','Not trying to score, backing away or just hanging on.','A raised fist on that wrestler\'s side.',['Warning','1','1','2','Out']],
+['locked',1,'point','Locked hands or grabbing clothing','Locking your hands around an opponent you are controlling on the mat, or holding a uniform or headgear. Locking is allowed if they are standing or you are pinning them. It can cost more if it keeps happening.','Clasps both hands together, then shows 1 finger.'],
+['illegal','1–2','points','Illegal hold','A dangerous or banned move, such as a slam or a full nelson.','Makes the illegal hold signal, then shows the points. That first signal isn\'t drawn here. See the official chart below.',['1','1','2','Out']],
+['caution',1,'point','False start','Moving before the whistle or lining up wrong.','A hand in the shape of a C.',['Caution','Caution','1','1']]],
+C:[['stalemate',0,'points','Stalemate','Neither wrestler can improve their position, so the referee stops and restarts the match. Nobody did anything wrong.','Fists together at the chest, thumbs up.']]};
+let red=false,sigId='takedown',nf='near2';
+const card=([id,n,u,name,what,sign,pen])=>`<article class="pt" data-s="${id}"><b>${n}<small>${u}</small></b><h3>${name}</h3><p>${what}</p><p class="sg"><strong>Referee:</strong> ${sign}</p>${pen?`<ul class="pen" aria-label="Each time it happens">${pen.map((p,i)=>`<li>${['1st','2nd','3rd','4th','5th'][i]} time<b>${p==='1'?'1 point':p==='2'?'2 points':p}</b></li>`).join('')}</ul>`:''}<div class="row">${id==='near2'?[2,3,4].map(k=>`<button data-g="near${k}">${k} points</button>`).join(''):`<button data-g="${id}">Show signal</button>`}${ACTION[id]?`<button data-a="${id}">See the move</button>`:''}</div></article>`;
+for(const k in PTS)$('pts'+k).innerHTML=PTS[k].map(card).join('');
+function showSignal(id){sigId=id;if(id.startsWith('near'))nf=id;for(const e of document.querySelectorAll('.pt'))e.classList.toggle('on',e.dataset.s===(id.startsWith('near')?'near2':id));
+ for(const b of document.querySelectorAll('[data-g]'))b.classList.toggle('go',b.dataset.g===id);
+ // Stalling and false starts are signaled on the side of the wrestler who did it, not the one who scores.
+ const own=id==='stalling'||id==='caution',side=own?!red:red,add=own?` Here that is ${side?'red':'green'}.`:'';
+ if(st)st.signal(id,side,c=>{if(tab==='scoring')cap(c+add)});else cap(SIGNAL[id].map(x=>x[2]).filter(Boolean).join(' '))}
+// The wrestlers do the move, then the referee signals it.
+function showMove(id){if(!st)return;const g=id==='near2'?nf:id,[P0,who]=ACTION[id];st.mode('mat');setF(0,'analy','rookie');setF(1,'petaluma','metronome');cap(E2[id]);st.speed=.75;
+ st.load(P0.map((k,i)=>[k,i===P0.length-1?1.1:.4,null]),who?[1,0]:[0,1],{fresh:true,onEnd:()=>{if(tab==='scoring')showSignal(g)}});st.snapCam=1}
+const E2={takedown:'Analy scores a takedown.',reversal:'Analy starts on the bottom and ends up on top.',escape:'Analy starts on the bottom and gets free.',near2:'Analy turns Petaluma and holds the back close to the mat.',fall:'Analy holds both of Petaluma\'s shoulders down.'};
+function scoringHome(){board(ME(),R('petaluma'));showSignal(sigId)}
+for(const [i,r]of[['sideG',false],['sideR',true]])$(i).onclick=()=>{red=r;$('sideG').setAttribute('aria-pressed',!r);$('sideR').setAttribute('aria-pressed',r);showSignal(sigId)};
+$('scoring').onclick=e=>{const b=e.target.closest('[data-g],[data-a]');if(!b)return;b.dataset.g?showSignal(b.dataset.g):showMove(b.dataset.a)};
 
 // Game plan ----------------------------------------------------------------------
 const Q=['attack','setup','pace','choice','top','lead'];
