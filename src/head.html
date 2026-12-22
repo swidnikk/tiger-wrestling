@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AHS Tiger Wrestling simulator</title>
+<meta name="claude:search" content="A 3D folkstyle wrestling simulator styled for Analy High (AHS) Tiger Wrestling, with nine other Northern California schools in their colors. Step through 12 techniques, switch key details off to see the counter, wrestle a full match with high school scoring, and test tournament game plans over thousands of simulated matches. Royal blue, white and red. Also: wrestling game, technique trainer, match strategy lab.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1538);--ink:light-dark(#101a40,#f4f6ff);--dim:light-dark(#515a7d,#b8c2e8);--line:light-dark(#d5dbee,#33427f);--soft:light-dark(#eef2fc,#1a2554);--blue:light-dark(#1f45c4,#93a9ff);--red:light-dark(#d92a1c,#ff8274);--good:light-dark(#0b7a45,#63d99a);--stage:light-dark(#c91f2e,#7d1220);--ray:light-dark(#d8323f,#8f1b2a);--btn:#c91f2e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,.cond{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;line-height:1.05;margin:0}
+h2{font-size:32px}h3{font-size:21px;font-weight:700}p{margin:0}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 14px;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.go{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}button:disabled{opacity:.45;cursor:default}
+select{min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:4px 8px;width:100%;font-size:16px}
+small,.dim{color:var(--dim);font-size:14px}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.app{height:100%;display:grid;grid-template:auto minmax(230px,42%) minmax(0,1fr)/minmax(0,1fr)}
+header{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;padding:8px 16px;background:var(--bg)}
+header h1{font-size:clamp(21px,6.2vw,26px);margin-right:auto}
+.fb{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border:2px solid var(--blue);border-radius:10px;color:var(--blue);font-weight:700;text-decoration:none}nav{display:flex;gap:4px;order:3}@media(min-width:900px){nav{order:0}}nav button{border:0;border-radius:8px;padding:6px 12px;background:none}nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+#stage{position:relative;overflow:hidden;background:repeating-conic-gradient(from 0deg at 50% 62%,var(--stage) 0 9deg,var(--ray) 9deg 18deg)}
+#stage canvas{display:block;position:absolute;inset:0;cursor:grab}
+.score{position:absolute;top:8px;left:8px;right:8px;display:grid;grid-template-columns:1fr auto 1fr;gap:6px;pointer-events:none;font-family:"Barlow Condensed",sans-serif}
+.who{background:#101a40;color:#fff;border-radius:8px;padding:4px 10px;display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;line-height:1.1;overflow:hidden}
+.who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.who b{font-size:30px;margin-left:auto;font-weight:800;flex:none}.who i{width:12px;height:26px;border-radius:3px;flex:none;border:1px solid #fff8}
+.who.r{flex-direction:row-reverse}.who.r b{margin:0 auto 0 0}
+.clock{background:#fff;color:#101a40;border-radius:8px;padding:3px 10px;text-align:center;font-weight:800;font-size:22px;line-height:1.05}.clock small{display:block;font-size:14px;color:#515a7d}
+.cap{position:absolute;left:8px;right:8px;bottom:8px;pointer-events:none;display:flex;justify-content:center}
+.cap p{background:#fff;color:#101a40;border:2.5px solid #101a40;border-radius:12px;padding:6px 14px;font-weight:600;max-width:560px;text-align:center;line-height:1.3}
+.cap p:empty{display:none}
+.tools{position:absolute;right:8px;top:62px;display:grid;gap:6px}.tools button{background:#fffffff0;color:#101a40;border:2px solid #101a40;padding:4px 10px;font-size:14px;min-height:44px}.tools button[aria-pressed=true]{background:#101a40;color:#fff}
+.pop{position:absolute;left:50%;top:40%;translate:-50% -50%;font:800 64px/1 "Barlow Condensed",sans-serif;color:#fff;-webkit-text-stroke:10px #101a40;paint-order:stroke fill;pointer-events:none;opacity:0;white-space:nowrap}
+.pop.on{animation:pop 1.5s ease-out}@keyframes pop{0%{opacity:0;scale:.4}14%{opacity:1;scale:1.12}24%{scale:1}75%{opacity:1}100%{opacity:0}}
+main{overflow-y:auto;padding:14px 16px calc(24px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+section{display:grid;gap:14px;max-width:760px;margin:auto}
+@media(min-width:900px){.app{grid-template:auto minmax(0,1fr)/minmax(0,1.35fr) minmax(400px,1fr)}header{grid-column:1/-1}header h1{font-size:32px}main{padding:20px 24px}.cap p{font-size:18px}.cap{bottom:18px}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{display:grid;gap:3px;font-size:14px;color:var(--dim)}.two select,.two input{color:var(--ink)}
+</style>
+<div class="app">
+<header><h1>AHS Tiger Wrestling</h1><nav role="tablist" aria-label="Mode"><button id="t-lab" role="tab" aria-selected="true">Technique</button><button id="t-match" role="tab" aria-selected="false">Match</button><button id="t-plan" role="tab" aria-selected="false">Game plan</button></nav><a class="fb" id="fbTop" hidden href="#">Feedback</a></header>
+<div id="stage"><div class="score" id="score"></div><div class="tools"><button id="balB" aria-pressed="true">Balance</button><button id="camB">Camera</button><button id="slowB" aria-pressed="false">Slow</button></div><div class="pop" id="pop"></div><div class="cap"><p id="cap" aria-live="polite">Loading the 3D mat…</p></div></div>
+<main id="main">
+<style>
+.tl{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center}.tl button{padding:6px 12px}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue);margin:0;background:none}
+.keys{display:grid;gap:8px}.key{display:grid;grid-template-columns:52px 1fr;gap:2px 12px;text-align:left;border-radius:12px;padding:10px 12px;font-weight:400;background:var(--soft);border-color:transparent}
+.key b{font-size:17px}.key span{grid-column:2;color:var(--dim);font-size:15px;line-height:1.35}.key i{grid-row:1/3;align-self:center;width:48px;height:28px;border-radius:14px;background:var(--dim);position:relative;transition:.15s}.key i::after{content:"";position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}
+.key[aria-checked=true] i{background:var(--good)}:root .key[aria-checked=true] i::after{left:24px}.key[aria-checked=false]{border-color:var(--red)}.key[aria-checked=false] span{color:var(--red)}
+.odds{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}.odds>b{font:800 52px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.bar{height:14px;border-radius:7px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);border-radius:7px;transition:width .3s}
+dl{margin:0;display:grid;gap:10px}dt{font-weight:700}dd{margin:0}
+.bal{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:15px}.bal div{background:var(--soft);border-radius:10px;padding:8px 12px}.bal b{display:block}
+</style>
+<section id="lab">
+ <div class="two"><label style="grid-column:1/-1">Technique<select id="mv"></select></label><label>Shown by<select id="labA"></select></label><label>Against<select id="labB"></select></label></div>
+ <div><h2 id="mvT"></h2><p id="mvO"></p><p class="dim" id="mvP"></p></div>
+ <div class="tl"><button id="play" class="go">Play</button><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Move through the technique"><button id="prev" aria-label="Previous step">Back</button><button id="next" aria-label="Next step">Next</button></div>
+ <div class="bal" id="balR"></div>
+ <h3>Turn a detail off and see what happens</h3><div class="keys" id="keys"></div>
+ <div class="odds"><b id="odds"></b><div><div class="bar"><i id="oddsB"></i></div><small id="oddsT"></small></div></div>
+ <dl><div><dt>Drill it</dt><dd id="drill"></dd></div><div><dt>Keep it legal</dt><dd id="legal"></dd></div></dl>
+ <details><summary>How to read the balance view</summary><p class="dim">The colored patch is each wrestler's base: the area between the points touching the mat. The ball on the pole is their center of mass. Inside the patch they can hold themselves up. Outside it turns red, and they fall unless something holds them up. Orange means their weight is resting on the opponent, which is what you want on top. Both are calculated from the pose on screen.</p></details>
+</section>
+<style>
+.mv{display:grid;gap:8px}.mv button{display:grid;grid-template-columns:1fr auto;gap:0 12px;text-align:left;padding:8px 14px;border-radius:12px}.mv button b{font-size:18px}.mv button em{font:800 26px/1 "Barlow Condensed",sans-serif;font-style:normal;grid-row:1/3;grid-column:2;align-self:center;color:var(--blue)}.mv button span{font-weight:400;font-size:14px;color:var(--dim)}.mv.off{opacity:.5;pointer-events:none}
+.why{background:var(--soft);border-radius:14px;padding:12px 14px;display:grid;gap:8px}.fx{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:15px;line-height:1.25}
+.fx div{height:12px;position:relative;background:linear-gradient(var(--dim),var(--dim)) 50%/1.5px 100% no-repeat}.fx i{position:absolute;top:0;height:100%;border-radius:3px}.fx b{text-align:right;font-variant-numeric:tabular-nums}
+.en{display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:14px}.en .bar{height:9px}
+.log{margin:0;padding:0;list-style:none;font-size:15px}.log li{display:grid;grid-template-columns:62px 1fr auto;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+</style>
+<section id="match" hidden>
+ <div id="setupM"><div class="two"><label>Your school<select id="mC"></select></label><label>Opponent school<select id="mO"></select></label><label>Your style<select id="mA"></select></label><label>Opponent style<select id="mB"></select></label><label>Periods<select id="mL"><option value="120">3 × 2:00</option><option value="90">3 × 1:30</option><option value="60">3 × 1:00</option></select></label><label>Format<select id="mF"><option value="one">Single match</option><option value="day">Three-match bracket</option></select></label></div></div>
+ <div class="row"><button id="mGo" class="go">Start match</button><button id="mAuto">Watch it play out</button><span class="dim" id="mInfo"></span></div>
+ <div class="en" id="en"></div>
+ <div id="ask"></div><div id="why"></div><ol class="log" id="log"></ol>
+</section>
+<style>
+.sl{display:grid;grid-template-columns:minmax(0,8.5em) 1fr 32px;gap:10px;align-items:center;font-weight:600;font-size:15px}.sl b{text-align:right;font-variant-numeric:tabular-nums}
+.big{display:flex;align-items:end;gap:14px;flex-wrap:wrap}.big b{font:800 84px/.85 "Barlow Condensed",sans-serif;color:var(--blue)}
+.hb{display:grid;grid-template-columns:minmax(0,8em) 1fr 48px;gap:6px 10px;align-items:center;font-size:15px}.hb b{text-align:right;font-variant-numeric:tabular-nums}
+.gain{display:grid;gap:8px;margin:0;padding:0;list-style:none}.gain li{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;background:var(--soft);border-radius:12px;padding:8px 12px}.gain li>b{font:800 28px/1 "Barlow Condensed",sans-serif;color:var(--good)}.gain span{display:block;color:var(--dim);font-size:15px;line-height:1.35}
+</style>
+<section id="plan" hidden>
+ <div class="two"><label>School<select id="pC"></select></label><label>Start from style<select id="pA"></select></label><label style="grid-column:1/-1">Wrestler name (stays on this device)<input id="pN" maxlength="14" autocomplete="off" style="min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:4px 10px;width:100%"></label></div>
+ <p class="dim">50 is an average JV wrestler. Set these with a coach if you can.</p>
+ <div id="sliders"></div>
+ <h3>Game plan</h3>
+ <div class="two">
+ <label>On your feet<select id="q-attack"><option value="legs">Leg attacks</option><option value="ties">Ties, snaps and drags</option><option value="counter">Wait and counter</option></select></label>
+ <label>Set up shots<select id="q-setup"><option value="15">Rarely</option><option value="60">Usually</option><option value="90">Every time</option></select></label>
+ <label>Pace<select id="q-pace"><option value="35">Patient</option><option value="55">Steady</option><option value="80">Push hard</option></select></label>
+ <label>Your choice of position<select id="q-choice"><option value="bottom">Bottom</option><option value="top">Top</option><option value="neutral">Neutral</option></select></label>
+ <label>When on top<select id="q-top"><option value="turn">Work for the turn</option><option value="ride">Ride the clock</option><option value="release">Cut them when ahead</option></select></label>
+ <label>With a late lead<select id="q-lead"><option value="attack">Keep attacking</option><option value="protect">Protect it</option></select></label></div>
+ <div class="row"><button id="sim" class="go">Run the simulations</button><span class="dim" id="simS" aria-live="polite"></span></div>
+ <div id="res"></div>
+</section>
+<style>.foot{max-width:760px;margin:26px auto 0;display:grid;gap:12px;border-top:2px solid var(--line);padding-top:18px}.foot p{overflow-wrap:anywhere}</style>
+<footer class="foot"><div id="fbBox" hidden style="display:grid;gap:12px"><h3>Have an idea or found a problem?</h3><div class="row"><a class="fb" id="fbEnd" href="#">Send feedback</a></div></div>
+<p class="dim">Percentages come from a model tuned by hand, not from real match data. Use them to compare choices. Scoring follows the high school rule book (takedown 3, near fall 2 to 4). Learn throws and turns with a coach.</p>
+<p class="dim">Fan-made. Not an official site of Analy or any other school. School colors come from public listings and the singlets are a best guess. Wrestling styles are invented and say nothing about any real team or athlete.</p></footer>
+</main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
