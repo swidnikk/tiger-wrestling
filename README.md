@@ -8,7 +8,13 @@ A 3D folkstyle wrestling simulator for learning techniques and planning for JV t
 
 Game plan is turned off for now. To bring it back, set `PLAN` to `true` in `src/app.js`.
 
-## Run it
+## Try it
+
+https://swidnikk.github.io/tiger-wrestling/
+
+Every change to `main` is published there by `.github/workflows/pages.yml`.
+
+## Run it on your computer
 
 Open `index.html` in a browser. It needs an internet connection for three.js and the fonts.
 
