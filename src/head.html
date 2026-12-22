@@ -31,6 +31,11 @@ header h1{font-size:clamp(21px,6.2vw,26px);margin-right:auto}
 /* A name with a real menu laid over it, so phones open their own picker */
 .pick{position:relative;cursor:pointer}.pick select{position:absolute;inset:0;width:100%;height:100%;min-height:0;opacity:0;cursor:pointer;color:var(--ink)}.pick svg{flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.pick:focus-within{outline:3px solid var(--blue);outline-offset:2px}
 h2.pick{display:inline-flex;align-items:center;gap:12px;min-height:44px;max-width:100%;margin-bottom:5px;border-radius:8px}h2.pick svg{width:32px;height:32px;padding:10px 8px;border-radius:50%;background:var(--blue);color:var(--bg)}h2.pick:hover{color:var(--blue)}
+.bars{width:18px;height:16px;flex:none;vertical-align:-2px}.bars rect{fill:currentColor;opacity:.25}.bars .on{opacity:1}
+.lvl{position:relative;padding:2px 0 0;border-radius:10px}.lvl:focus-within{outline:3px solid var(--blue);outline-offset:3px}.lvl input{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+.trk{position:relative;height:36px;margin:0 18px}.trk::before,.trk i{content:"";position:absolute;top:15px;left:0;height:6px;border-radius:3px;background:var(--line);width:100%}.trk i{background:var(--blue);transition:width .2s}
+.trk b{position:absolute;top:0;width:36px;height:36px;margin-left:-18px;border-radius:50%;background:var(--blue);color:var(--bg);display:grid;place-items:center;transition:left .2s}
+.stops{display:flex;justify-content:space-between;font-weight:600;color:var(--dim)}.stops span{display:flex;gap:6px;align-items:center;flex:1}.stops span:nth-child(2){justify-content:center}.stops span:nth-child(3){justify-content:end}.stops .on{color:var(--ink);font-weight:700}
 .teams{grid-template-columns:1fr 1fr;pointer-events:auto}.teams .who{min-height:48px;border:2px solid #fff}.teams .who:hover{background:#1f45c4}.teams .who:focus-within{outline-color:#fff}.teams .who>span{flex:1}.teams .who small{display:block;font:500 13px/1.1 Barlow,system-ui,sans-serif;color:#d5dcf7}.teams .who span span{display:block}.teams .r{text-align:right}.teams svg{width:14px}@media(max-width:480px){.teams .who{padding:4px 8px;gap:6px;font-size:17px}.teams svg{width:11px}.teams .who i{width:9px}}
 .clock{background:#fff;color:#101a40;border-radius:8px;padding:3px 10px;text-align:center;font-weight:800;font-size:22px;line-height:1.05}.clock small{display:block;font-size:14px;color:#515a7d}
 .cap{position:absolute;left:8px;right:8px;bottom:8px;pointer-events:none;display:flex;justify-content:center}
@@ -62,6 +67,7 @@ dl{margin:0;display:grid;gap:10px}dt{font-weight:700}dd{margin:0}
 .bal{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:15px}.bal div{background:var(--soft);border-radius:10px;padding:8px 12px}.bal b{display:block}
 </style>
 <section id="lab">
+ <div class="lvl" id="lvlBox"><div class="trk"><i id="lvlF"></i><b id="lvlK"></b></div><div class="stops" id="lvlS"></div><input type="range" id="lvl" min="1" max="3" step="1" value="1" aria-label="Technique level"></div>
  <div><h2 class="pick"><span id="mvT"></span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg><select id="mv" aria-label="Technique"></select></h2><p id="mvO"></p><p class="dim" id="mvP"></p></div>
  <div class="tl"><button id="play" class="go">Play</button><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Move through the technique"><button id="prev" aria-label="Previous step">Back</button><button id="next" aria-label="Next step">Next</button></div>
  <div class="bal" id="balR"></div>
