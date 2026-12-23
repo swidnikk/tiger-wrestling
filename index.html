@@ -38,7 +38,7 @@ header{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;padding:8px 16
 header h1{font-size:clamp(21px,6.2vw,26px);margin-right:auto}
 .fb{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border:2px solid var(--blue);border-radius:10px;color:var(--blue);font-weight:700;text-decoration:none}.menu{position:relative}.menu>button{display:flex;align-items:center;gap:10px;background:var(--ink);border-color:var(--ink);color:var(--bg)}.menu svg{width:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.menu [aria-expanded=true] svg{rotate:180deg}
 #navL{position:absolute;z-index:20;top:calc(100% + 6px);right:0;width:210px;padding:6px;border:2px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 10px 30px #0006}#navL>*{display:flex;align-items:center;width:100%;min-height:48px;border:0;border-radius:9px;padding:6px 14px;background:none;color:var(--ink);font-weight:600;text-decoration:none}
-#navL>:hover{background:var(--soft)}#navL>[aria-current]{background:var(--ink);color:var(--bg)}#navL>a{color:var(--blue);margin-top:6px;box-shadow:0 -4px 0 var(--bg),0 -5px 0 var(--line)}
+#navL>:hover{background:var(--soft)}#navL>[aria-current]{background:var(--ink);color:var(--bg)}#navL>#fbTop{color:var(--blue);margin-top:6px;box-shadow:0 -4px 0 var(--bg),0 -5px 0 var(--line)}
 #stage{position:relative;overflow:hidden;background:repeating-conic-gradient(from 0deg at 50% 62%,var(--stage) 0 9deg,var(--ray) 9deg 18deg)}
 #stage canvas{display:block;position:absolute;inset:0;cursor:grab}
 .score{position:absolute;top:8px;left:8px;right:8px;display:grid;gap:6px;font-family:"Barlow Condensed",sans-serif}
@@ -67,7 +67,7 @@ section{display:grid;gap:14px;max-width:760px;margin:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{display:grid;gap:3px;font-size:14px;color:var(--dim)}.two select,.two input{color:var(--ink)}
 </style>
 <div class="app">
-<header><h1>AHS Tiger Wrestling</h1><nav class="menu" aria-label="Sections"><button id="nav" aria-expanded="false" aria-controls="navL"><span id="navT">Technique</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></button><div id="navL" hidden><button id="t-lab">Technique</button><button id="t-match">Match</button><button id="t-scoring">Scoring</button><button id="t-plan" hidden>Game plan</button><a id="fbTop" href="#" hidden>Feedback</a></div></nav></header>
+<header><h1>AHS Tiger Wrestling</h1><nav class="menu" aria-label="Sections"><button id="nav" aria-expanded="false" aria-controls="navL"><span id="navT">Technique</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></button><div id="navL" hidden><button id="t-lab">Technique</button><button id="t-match">Match</button><button id="t-scoring">Scoring</button><button id="t-plan" hidden>Game plan</button><button id="fbTop" aria-haspopup="dialog" hidden>Feedback</button></div></nav></header>
 <div id="stage"><div class="score teams" id="teams" hidden><div class="who"><i id="swA"></i><span><small id="lbA">Shown by</small><span id="nmA"></span></span><span class="end"><b id="scA"></b></span></div><div class="clock" id="clk" hidden></div><label class="who pick r"><i id="swB"></i><span><small id="lbB">Against</small><span id="nmB"></span></span><span class="end"><b id="scB"></b><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></span><select id="labB" aria-label="Against"></select><select id="mO" aria-label="Opponent team" hidden></select></label></div>
 <div class="tools"><button id="balB" aria-pressed="true">Balance</button><button id="camB">Camera</button><button id="slowB" aria-pressed="true">Slow</button></div><div class="pop" id="pop"></div><div class="cap"><p id="cap" aria-live="polite">Loading the 3D mat…</p></div></div>
 <main id="main">
@@ -152,11 +152,12 @@ dl{margin:0;display:grid;gap:10px}dt{font-weight:700}dd{margin:0}
  <div class="row"><button id="sim" class="go">Run the simulations</button><span class="dim" id="simS" aria-live="polite"></span></div>
  <div id="res"></div>
 </section>
-<style>.foot{max-width:760px;margin:26px auto 0;display:grid;gap:12px;border-top:2px solid var(--line);padding-top:18px}.foot p{overflow-wrap:anywhere}</style>
-<footer class="foot"><div id="fbBox" hidden style="display:grid;gap:12px"><h3>Have an idea or found a problem?</h3><div class="row"><a class="fb" id="fbEnd" href="#">Send feedback</a></div></div>
+<style>.foot{max-width:760px;margin:26px auto 0;display:grid;gap:12px;border-top:2px solid var(--line);padding-top:18px}.foot p{overflow-wrap:anywhere}#fbD{border:2px solid var(--line);border-radius:18px;padding:0;width:min(400px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}#fbD::backdrop{background:#0a1130a6}#fbD>div{display:grid;gap:12px;padding:22px 20px 20px}#fbD h2{margin:0 0 6px;text-wrap:balance}#fbD .fb{justify-content:center;min-height:52px;background:var(--btn);border-color:var(--btn);color:#fff}#fbD button{min-height:48px}</style>
+<footer class="foot">
 <p class="dim">Percentages come from a model tuned by hand, not from real match data. Use them to compare choices. Scoring follows the high school rule book (takedown 3, near fall 2 to 4). Learn throws and turns with a coach.</p>
 <p class="dim">Fan-made. Not an official site of AHS or any other school. School colors come from public listings and the singlets are a best guess. Wrestling styles are invented and say nothing about any real team or athlete.</p></footer>
 </main></div>
+<dialog id="fbD" aria-labelledby="fbH"><div><h2 id="fbH">Have an idea or found a problem?</h2><a class="fb" id="fbEnd" href="#">Send feedback</a><button id="fbX">Close</button></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 // ---- Match engine --------------------------------------------------------
@@ -906,7 +907,7 @@ function show(t){stopNext();tab=t;if(st)st.mode('mat');$('stage').classList.togg
 for(const k of['lab','match','scoring','plan'])$('t-'+k).onclick=()=>{menu(false,true);busy=false;show(k)};
 // Section menu in the header. Feedback is a plain link in it, so it always opens the form.
 const menu=(open,back)=>{$('navL').hidden=!open;$('nav').setAttribute('aria-expanded',open);if(open)($('navL').querySelector('[aria-current]')||$('t-lab')).focus({preventScroll:true});else if(back)$('nav').focus({preventScroll:true})};
-$('nav').onclick=()=>menu($('navL').hidden);$('fbTop').onclick=()=>setTimeout(()=>menu(false),200);
+$('nav').onclick=()=>menu($('navL').hidden);
 document.addEventListener('pointerdown',e=>{if(!$('navL').hidden&&!e.target.closest('.menu'))menu(false)},true);
 document.querySelector('.menu').onkeydown=e=>{if($('navL').hidden)return;if(e.key==='Escape')return menu(false,true);const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();const L=[...$('navL').children].filter(x=>!x.hidden);L[(L.indexOf(document.activeElement)+d+L.length)%L.length].focus()};
 
@@ -1165,9 +1166,10 @@ $('duel').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;cons
  else if(d.o){g.draft=+d.o;duelPanel(g,replay(g.id,g.turns));$('main').scrollTop=0}
  // A defense is final as soon as it's tapped, and is stored before anything is shown.
  else if(d.d){const t=g.turns;t[t.length-1]=[t[t.length-1][0],+d.d];keep(g);$('main').scrollTop=0;duelHome()}};
-// Feedback buttons stay hidden until FEEDBACK_URL holds the form's link.
-for(const i of['fbTop','fbBox']){$(i).hidden=!FEEDBACK_URL}
-if(FEEDBACK_URL)$('fbTop').href=$('fbEnd').href=FEEDBACK_URL;
+// Feedback opens a small dialog with a plain link to the form. The menu item stays hidden until FEEDBACK_URL is set.
+$('fbTop').hidden=!FEEDBACK_URL;$('fbEnd').href=FEEDBACK_URL;
+$('fbTop').onclick=()=>{menu(false,true);$('fbD').showModal()};$('fbX').onclick=()=>$('fbD').close();
+$('fbD').onclick=e=>{if(e.target===$('fbD'))$('fbD').close()};$('fbEnd').onclick=()=>setTimeout(()=>$('fbD').close(),300);
 hot?.snapshot?.(()=>({me,tab}));
 hot?.ready?hot.ready(boot):boot(hot?.data||{});
 onhashchange=readHash;readHash();
