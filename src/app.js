@@ -47,7 +47,7 @@ function show(t){stopNext();tab=t;if(st)st.mode('mat');$('stage').classList.togg
 for(const k of['lab','match','scoring','plan'])$('t-'+k).onclick=()=>{menu(false,true);busy=false;show(k)};
 // Section menu in the header. Feedback is a plain link in it, so it always opens the form.
 const menu=(open,back)=>{$('navL').hidden=!open;$('nav').setAttribute('aria-expanded',open);if(open)($('navL').querySelector('[aria-current]')||$('t-lab')).focus({preventScroll:true});else if(back)$('nav').focus({preventScroll:true})};
-$('nav').onclick=()=>menu($('navL').hidden);$('fbTop').onclick=()=>setTimeout(()=>menu(false),200);
+$('nav').onclick=()=>menu($('navL').hidden);
 document.addEventListener('pointerdown',e=>{if(!$('navL').hidden&&!e.target.closest('.menu'))menu(false)},true);
 document.querySelector('.menu').onkeydown=e=>{if($('navL').hidden)return;if(e.key==='Escape')return menu(false,true);const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();const L=[...$('navL').children].filter(x=>!x.hidden);L[(L.indexOf(document.activeElement)+d+L.length)%L.length].focus()};
 
@@ -306,9 +306,10 @@ $('duel').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;cons
  else if(d.o){g.draft=+d.o;duelPanel(g,replay(g.id,g.turns));$('main').scrollTop=0}
  // A defense is final as soon as it's tapped, and is stored before anything is shown.
  else if(d.d){const t=g.turns;t[t.length-1]=[t[t.length-1][0],+d.d];keep(g);$('main').scrollTop=0;duelHome()}};
-// Feedback buttons stay hidden until FEEDBACK_URL holds the form's link.
-for(const i of['fbTop','fbBox']){$(i).hidden=!FEEDBACK_URL}
-if(FEEDBACK_URL)$('fbTop').href=$('fbEnd').href=FEEDBACK_URL;
+// Feedback opens a small dialog with a plain link to the form. The menu item stays hidden until FEEDBACK_URL is set.
+$('fbTop').hidden=!FEEDBACK_URL;$('fbEnd').href=FEEDBACK_URL;
+$('fbTop').onclick=()=>{menu(false,true);$('fbD').showModal()};$('fbX').onclick=()=>$('fbD').close();
+$('fbD').onclick=e=>{if(e.target===$('fbD'))$('fbD').close()};$('fbEnd').onclick=()=>setTimeout(()=>$('fbD').close(),300);
 hot?.snapshot?.(()=>({me,tab}));
 hot?.ready?hot.ready(boot):boot(hot?.data||{});
 onhashchange=readHash;readHash();
