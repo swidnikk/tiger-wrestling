@@ -27,6 +27,7 @@ Edit the files in `src/`, then run `./build.sh` to rebuild `index.html`.
 | --- | --- |
 | `src/head.html` | Page layout and styles |
 | `src/engine.js` | Match rules, scoring and odds |
+| `assets/` | Icon, and the picture shown when someone shares the link |
 | `src/duel.js` | Rules and links for challenges between friends |
 | `src/poses.js` | Body positions for each move |
 | `src/moves.js` | Schools, wrestling styles and technique text |
