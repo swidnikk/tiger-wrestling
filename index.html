@@ -34,11 +34,11 @@ small,.dim{color:var(--dim);font-size:14px}[hidden]{display:none!important}
 </style></head><body>
 <style>
 .app{height:100%;display:grid;grid-template:auto minmax(230px,42%) minmax(0,1fr) auto/minmax(0,1fr)}
-header{display:flex;align-items:center;gap:12px;padding:4px 16px 4px 8px;background:var(--bg)}
+header{display:flex;align-items:center;gap:6px;padding:4px 16px 4px 6px;background:var(--bg)}
 header h1{font-size:clamp(21px,6.2vw,26px)}
 .fb{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border:2px solid var(--blue);border-radius:10px;color:var(--blue);font-weight:700;text-decoration:none}
 svg.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#menuB{display:flex;align-items:center;gap:8px;border-color:transparent;padding:6px 10px 6px 8px}#menuB:hover{background:var(--soft)}#menuB .ic{width:22px;height:22px}
+#menuB{display:grid;place-items:center;width:44px;padding:0;border-color:transparent}#menuB:hover{background:var(--soft)}#menuB .ic{width:26px;height:26px}
 #tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--bg);border-top:2px solid var(--line);padding:0 max(4px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(4px,env(safe-area-inset-left,0px))}
 #tabs button{position:relative;display:grid;justify-items:center;align-content:center;gap:1px;min-height:56px;padding:5px 4px 4px;border:0;border-radius:0;background:none;color:var(--dim);font-size:14px;line-height:1.2}#tabs button:hover{color:var(--ink)}#tabs button:focus-visible{outline-offset:-3px;border-radius:10px}
 #tabs button[aria-current]{color:var(--blue);font-weight:700}#tabs [aria-current]::before{content:"";position:absolute;top:-2px;left:50%;width:56px;margin-left:-28px;height:4px;border-radius:0 0 4px 4px;background:var(--blue)}
@@ -70,9 +70,9 @@ section{display:grid;gap:14px;max-width:760px;margin:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{display:grid;gap:3px;font-size:14px;color:var(--dim)}.two select,.two input{color:var(--ink)}
 </style>
 <div class="app">
-<header><button id="menuB" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu</button><h1>AHS Tiger Wrestling</h1></header>
+<header><button id="menuB" aria-haspopup="dialog" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h1>AHS Tiger Wrestling</h1></header>
 <div id="stage"><div class="score teams" id="teams" hidden><div class="who"><i id="swA"></i><span><small id="lbA">Shown by</small><span id="nmA"></span></span><span class="end"><b id="scA"></b></span></div><div class="clock" id="clk" hidden></div><label class="who pick r"><i id="swB"></i><span><small id="lbB">Against</small><span id="nmB"></span></span><span class="end"><b id="scB"></b><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></span><select id="labB" aria-label="Against"></select><select id="mO" aria-label="Opponent team" hidden></select></label></div>
-<div class="tools"><button id="balB" aria-pressed="true">Balance</button><button id="camB">Camera</button><button id="slowB" aria-pressed="true">Slow</button></div><div class="pop" id="pop"></div><div class="cap"><p id="cap" aria-live="polite">Loading the 3D mat…</p></div></div>
+<div class="tools"><button id="balB" aria-pressed="true">Balance</button></div><div class="pop" id="pop"></div><div class="cap"><p id="cap" aria-live="polite">Loading the 3D mat…</p></div></div>
 <main id="main">
 <style>
 .tl{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center}.tl button{padding:6px 12px}
@@ -949,8 +949,8 @@ $('pfS').onchange=e=>{const k=e.target.value;if(!real(k)||k===HOME)return;HOME=m
 $('fbBox').hidden=!FEEDBACK_URL;$('fbEnd').href=FEEDBACK_URL;$('fbEnd').onclick=()=>setTimeout(()=>$('menu').close(),300);
 
 // Technique lab ---------------------------------------------------------------
-// Slow is on to begin with. slow() gives the speed to use: the first number when it's on, the second when it's off.
-const slow=(a,b)=>$('slowB').getAttribute('aria-pressed')==='true'?a:b;
+// Playback speed, where 1 is full speed.
+const SPEED={lab:.4,match:.5};
 const mvName=m=>E[m.id]?E[m.id].name:'Sprawl and go behind';
 // While playing, a finished technique leads to a random one. All of them are shown before any repeats.
 // It stays put after showing a mistake, so there is time to compare it with the right way.
@@ -974,7 +974,7 @@ function run(play=true,fr){stopNext();const A=HOME,B=$('labB').value,sw=mv.swap&
  // the person doing the technique is always on the left of the board
  const me0=mv.id==='sprawl'?1:sw?1:0;roles=me0?[1,0]:[0,1];setF(0,A,mv.a);setF(1,B,mv.b);board(R(A),R(B));
  const s=seqNow();lab.s=s;if(!st)return cap(s[0][2]);
- st.speed=slow(.4,1);st.load(s,roles,{fresh:fr!==false,play,onStep:(i,c)=>{lab.i=i;cap(c)},onEnd:playNext});if(fr!==false)st.snapCam=1;$('play').textContent=play?'Pause':'Play'}
+ st.speed=SPEED.lab;st.load(s,roles,{fresh:fr!==false,play,onStep:(i,c)=>{lab.i=i;cap(c)},onEnd:playNext});if(fr!==false)st.snapCam=1;$('play').textContent=play?'Pause':'Play'}
 $('mv').onchange=e=>openMove(e.target.value);
 $('lvl').oninput=e=>setLevel(+e.target.value);
 // Some phones only let you drag a slider, so a tap on a stop works too.
@@ -986,8 +986,6 @@ $('scrub').oninput=e=>{if(!st)return;stopNext();st.play=false;$('play').textCont
 const hop=d=>{if(!st)return;stopNext();st.play=false;$('play').textContent='Play';const n=Math.max(0,Math.min(lab.s.length-1,(lab.i||0)+d)),k=st.keys.filter(k=>k.i===n);st.stepI=null;st.seek(k[0].t+.01)};
 $('prev').onclick=()=>hop(-1);$('next').onclick=()=>hop(1);
 $('balB').onclick=e=>{if(!st)return;st.showB=!st.showB;st.dirty=1;e.target.setAttribute('aria-pressed',st.showB)};
-const cams=[[.42,.27],[0,.12],[-.9,.35],[.42,1.35],[3.4,.3]];let ci=0;$('camB').onclick=()=>{if(!st)return;ci=(ci+1)%cams.length;[st.yaw,st.pit]=cams[ci];st.dirty=1};
-$('slowB').onclick=e=>{e.target.setAttribute('aria-pressed',!slow(true,false));if(st)st.speed=tab==='match'?slow(.5,1.5):slow(.4,1)};
 setInterval(()=>{if(tab!=='lab'||!st||!st.F[0].bal)return;if(document.activeElement!==$('scrub')||st.play)$('scrub').value=st.t/st.len*1000;
  const h=[0,1].map(i=>{const f=st.F[i],d=Math.round(f.bal.d*100);return`<div><b>${f.R.name}</b>${d>=0?`${d} cm inside base`:f.lean?'Weight is on the opponent':`<span style="color:var(--red)">${f.bal.hull.length?-d+' cm outside base':'Off the mat'}</span>`}</div>`}).join('');if(h!==lab.h)$('balR').innerHTML=lab.h=h},120);
 
@@ -1024,7 +1022,7 @@ const tip=(id,m)=>{const e=E[id],s=m.setup[0];if(e.kind==='td')return(id==='thro
 $('ask').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;const d=b.dataset;
  if(d.c){mt.m.choose(d.c);cap(`You chose ${d.c}.`);settle()}else if(d.m)act(0,d.m);else if(d.r)act(1,mt.id,RX[mt.id][d.r][1],RX[mt.id][d.r]);else if(d.n)start(false)};
 const idle=()=>{const m=mt.m;return m.pos==='mat'?(m.flat?'flat':'top'):m.pos};
-function settle(){const m=mt.m,a=m.ctl===1?1:0;if(!st)return next();busy=true;$('ask').firstElementChild?.parentNode.querySelector('.mv')?.classList.add('off');st.speed=slow(.5,1.5);st.load([[idle(),.35,'']],[a,1-a],{onEnd:()=>{busy=false;if(tab==='match')next()}})}
+function settle(){const m=mt.m,a=m.ctl===1?1:0;if(!st)return next();busy=true;$('ask').firstElementChild?.parentNode.querySelector('.mv')?.classList.add('off');st.speed=SPEED.match;st.load([[idle(),.35,'']],[a,1-a],{onEnd:()=>{busy=false;if(tab==='match')next()}})}
 function act(i,id,resp=0,rx){const m=mt.m,sc=[...m.score],per=m.period,clk=m.clock,pos=m.pos,flat=m.flat,ev=m.act(i,id,resp);busy=true;document.querySelector('#ask .mv')?.classList.add('off');
  const S=SEQ[id],seq=(ev.ok||!E[id].sk?S[0]:ev.ctr&&S[2]?S[2]:S[1]||(E[id].kind==='setup'?S[0]:[pos==='mat'?(flat?'flat':'top'):pos])).slice(),bot=BOTTOM.includes(id);
  // poses with a bottom wrestler list the top wrestler first
@@ -1036,7 +1034,7 @@ function act(i,id,resp=0,rx){const m=mt.m,sc=[...m.score],per=m.period,clk=m.clo
  const done=()=>{busy=false;if(tab!=='match')return;cap(line);const q=ev.pts.filter(p=>p[1]);if(ev.fall)pop('Pin!');else if(q.length)pop('+'+q.reduce((a,p)=>a+(p[0]===q[0][0]?p[1]:0),0));
   explain(ev,i,nm,rx,line);mt.rows.unshift([PN[per].replace('Period ','P')+' '+mm(clk),line,m.score.join('–')]);$('log').innerHTML='<li><b>Clock</b><b>What happened</b><b>Score</b></li>'+mt.rows.map(r=>`<li><span>${r[0]}</span><span>${esc(r[1])}</span><b>${r[2]}</b></li>`).join('');
   sb();energy();const go=()=>{if(!mt||mt.m!==m||tab!=='match')return;if(ev.bell&&!m.over){cap(`End of ${PN[ev.bell].toLowerCase()}. ${m.score.join(' to ')}.`)}next()};mt.auto?setTimeout(go,st?650:50):go()};
- if(!st)return done();st.speed=slow(.5,mt.auto?1.9:1.45);st.load(full.map((k,j)=>[k,j===full.length-1?.6:.22,null]),ro,{onStep:()=>{},onEnd:done})}
+ if(!st)return done();st.speed=SPEED.match;st.load(full.map((k,j)=>[k,j===full.length-1?.6:.22,null]),ro,{onStep:()=>{},onEnd:done})}
 function say(ev,i,nm){const n=E[ev.id].name.toLowerCase(),a=nm(i),b=nm(1-i);if(ev.fall)return ev.ctr?`${b} catches ${a} on the back. Pin!`:`${a} hits the ${n} and gets the pin!`;
  const p=ev.pts.map(q=>`${q[2].toLowerCase()} ${nm(q[0])}, ${q[1]}`).join('; ');if(ev.stall&&!ev.pts.length)return`${a} backs up. ${ev.stall}.`;
  if(ev.id==='circle')return`${a} circles and recovers.`+(p?` ${p}.`:'');if(p)return`${ev.ok||!E[ev.id].sk?`${a}: ${n}`:`${a}'s ${n} misses`}. ${p[0].toUpperCase()+p.slice(1)}.`;
@@ -1157,12 +1155,12 @@ function duelHome(){const g=duel;if(!g)return;busy=false;$('solo').hidden=true;$
  if(inClaude){board(ME(),{sc:'away',name:'Your friend'});cap('Challenges run on the website.');$('duel').innerHTML=`<h2>Challenge a friend</h2><p>Challenges run on the public website, so your friend can open them without an account.</p><div class="send"><a href="${SITE}#challenge">Open the website</a><button data-x="leave">Wrestle a school</button></div>`;return}
  if(g.seen<r.n)return showExchange(g,r,r.evs[g.seen]);
  rest(r);board2(g,r.score,r.n);if(!g.turns.length)board({sc:HOME,name:g.names[0]||'You'},{sc:'away',name:g.names[1]||'Your friend'});duelPanel(g,r)}
-function rest(r){if(!st)return;const a=r.ctl<0?0:r.ctl===duel.me?0:1;st.speed=slow(.5,1.5);st.load([[r.pos==='mat'?(r.flat?'flat':'top'):'neutral',.2,null]],[a,1-a],{fresh:true})}
+function rest(r){if(!st)return;const a=r.ctl<0?0:r.ctl===duel.me?0:1;st.speed=SPEED.match;st.load([[r.pos==='mat'?(r.flat?'flat':'top'):'neutral',.2,null]],[a,1-a],{fresh:true})}
 function showExchange(g,r,ev){busy=true;const before=g.seen?r.evs[g.seen-1].score:[0,0];board2(g,before,g.seen);
  cap(`${g.names[ev.i]}: ${E[ev.id].name.toLowerCase()}`);$('duel').innerHTML=`<div class="ex"><b>${esc(g.names[ev.i])} tried: ${E[ev.id].name.toLowerCase()}</b><span>Watch what happens.</span></div>`;
  const done=()=>{if(duel!==g||tab!=='match')return;busy=false;g.seen++;if(games[g.id])keep(g);const q=ev.pts.reduce((a,p)=>a+(p[0]===ev.pts[0][0]?p[1]:0),0);if(ev.fall)pop('Pin!');else if(q)pop('+'+q);
   board2(g,ev.score,g.seen);cap(line2(ev,g));if(g.seen<r.n)return setTimeout(()=>duel===g&&tab==='match'&&duelHome(),1800);duelPanel(g,r)};
- if(!st)return done();const f=film(ev),v=f.ro.map(k=>k===g.me?0:1),a=ev.from.ctl<0?null:ev.from.ctl===g.me?0:1;st.speed=slow(.5,1.45);
+ if(!st)return done();const f=film(ev),v=f.ro.map(k=>k===g.me?0:1),a=ev.from.ctl<0?null:ev.from.ctl===g.me?0:1;st.speed=SPEED.match;
  st.load([[ev.from.pos==='mat'?(ev.from.flat?'flat':'top'):'neutral',.2,null]],a===null?[v[0],v[1]]:[a,1-a],{fresh:true,onEnd:()=>{if(duel!==g||tab!=='match')return;st.load(f.seq.map((k,i)=>[k,i===f.seq.length-1?.6:.22,null]),v,{onEnd:done})}})}
 const last2=(g,r)=>{const ev=r.evs[r.n-1];return ev?`<div class="ex"><b>${esc(line2(ev,g))}</b><span>${esc(read2(ev,g))}</span></div>`:''};
 const link=(g,t)=>(location.protocol==='file:'||location.hostname==='localhost'?location.href.split('#')[0]:SITE)+'#c='+encodeDuel({id:g.id,turns:t,names:[g.names[0]||'Tiger',g.names[1]||'Friend']});
@@ -1206,7 +1204,7 @@ $('duel').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;cons
 hot?.snapshot?.(()=>({me,tab}));
 hot?.ready?hot.ready(boot):boot(hot?.data||{});
 onhashchange=readHash;readHash();
-window.__app={get duel(){return duel},get st(){return st},get mt(){return mt},act};
+window.__app={SPEED,get duel(){return duel},get st(){return st},get mt(){return mt},act};
 }
 </script>
 </body></html>
