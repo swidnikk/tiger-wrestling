@@ -3,8 +3,8 @@
 A 3D folkstyle wrestling simulator for learning techniques and planning for JV tournaments.
 
 - **Technique:** 13 moves in 3D. Turn a key detail off to see how the move gets countered.
-- **Match:** wrestle a full match or a three-match bracket with high school scoring.
-- **Challenge a friend:** in Match, pick a move and text a link. Your friend picks a defense without seeing it, then sends one back. There is no server or account: the link holds the whole match.
+- **Challenge:** wrestle a school in a full match or a three-match bracket with high school scoring.
+- **Challenge a friend:** pick a move and text a link. Your friend picks a defense without seeing it, then sends one back. There is no server or account: the link holds the whole match.
 - **Scoring:** what every point is worth, with a 3D referee showing the hand signals.
 
 Game plan is turned off for now. To bring it back, set `PLAN` to `true` in `src/app.js`.
@@ -35,11 +35,11 @@ Edit the files in `src/`, then run `./build.sh` to rebuild `index.html`.
 | `src/referee.js` | The referee and each hand signal |
 | `src/app.js` | Buttons, matches and simulations |
 
-The home team is always AHS Tigers. To change a school's colors, edit `SCHOOLS` in `src/moves.js`.
+The home school is AHS Tigers until someone picks another in the menu. To change a school's colors, edit `SCHOOLS` in `src/moves.js`.
 
 To change a technique's level, edit `LEVEL` in `src/moves.js`.
 
-To show the feedback buttons, set `FEEDBACK_URL` in `src/app.js` to your form's link.
+To show the feedback link in the menu, set `FEEDBACK_URL` in `src/app.js` to your form's link.
 
 Run `node test/duel.js` after changing `src/duel.js`. Both phones have to work out the same result, so any change to the rules needs a higher `DUEL.v`. Adding a new move at the end of a list is safe. `node test/duel.js balance` also checks that challenges are fair.
 

@@ -33,12 +33,15 @@ small,.dim{color:var(--dim);font-size:14px}[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-.app{height:100%;display:grid;grid-template:auto minmax(230px,42%) minmax(0,1fr)/minmax(0,1fr)}
-header{display:flex;align-items:center;gap:6px 8px;flex-wrap:wrap;padding:8px 16px;background:var(--bg)}
-header h1{font-size:clamp(21px,6.2vw,26px);margin-right:auto}
-.fb{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border:2px solid var(--blue);border-radius:10px;color:var(--blue);font-weight:700;text-decoration:none}.menu{position:relative}.menu>button{display:flex;align-items:center;gap:10px;background:var(--ink);border-color:var(--ink);color:var(--bg)}.menu svg{width:12px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.menu [aria-expanded=true] svg{rotate:180deg}
-#navL{position:absolute;z-index:20;top:calc(100% + 6px);right:0;width:210px;padding:6px;border:2px solid var(--line);border-radius:14px;background:var(--bg);box-shadow:0 10px 30px #0006}#navL>*{display:flex;align-items:center;width:100%;min-height:48px;border:0;border-radius:9px;padding:6px 14px;background:none;color:var(--ink);font-weight:600;text-decoration:none}
-#navL>:hover{background:var(--soft)}#navL>[aria-current]{background:var(--ink);color:var(--bg)}#navL>#fbTop{color:var(--blue);margin-top:6px;box-shadow:0 -4px 0 var(--bg),0 -5px 0 var(--line)}
+.app{height:100%;display:grid;grid-template:auto minmax(230px,42%) minmax(0,1fr) auto/minmax(0,1fr)}
+header{display:flex;align-items:center;gap:12px;padding:4px 16px 4px 8px;background:var(--bg)}
+header h1{font-size:clamp(21px,6.2vw,26px)}
+.fb{display:inline-flex;align-items:center;min-height:44px;padding:4px 14px;border:2px solid var(--blue);border-radius:10px;color:var(--blue);font-weight:700;text-decoration:none}
+svg.ic{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#menuB{display:flex;align-items:center;gap:8px;border-color:transparent;padding:6px 10px 6px 8px}#menuB:hover{background:var(--soft)}#menuB .ic{width:22px;height:22px}
+#tabs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--bg);border-top:2px solid var(--line);padding:0 max(4px,env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) max(4px,env(safe-area-inset-left,0px))}
+#tabs button{position:relative;display:grid;justify-items:center;align-content:center;gap:1px;min-height:56px;padding:5px 4px 4px;border:0;border-radius:0;background:none;color:var(--dim);font-size:14px;line-height:1.2}#tabs button:hover{color:var(--ink)}#tabs button:focus-visible{outline-offset:-3px;border-radius:10px}
+#tabs button[aria-current]{color:var(--blue);font-weight:700}#tabs [aria-current]::before{content:"";position:absolute;top:-2px;left:50%;width:56px;margin-left:-28px;height:4px;border-radius:0 0 4px 4px;background:var(--blue)}
 #stage{position:relative;overflow:hidden;background:repeating-conic-gradient(from 0deg at 50% 62%,var(--stage) 0 9deg,var(--ray) 9deg 18deg)}
 #stage canvas{display:block;position:absolute;inset:0;cursor:grab}
 .score{position:absolute;top:8px;left:8px;right:8px;display:grid;gap:6px;font-family:"Barlow Condensed",sans-serif}
@@ -61,13 +64,13 @@ h2.pick{display:inline-flex;align-items:center;gap:12px;min-height:44px;max-widt
 .tools{position:absolute;right:8px;top:62px;display:grid;gap:6px}.tools button{background:#fffffff0;color:#101a40;border:2px solid #101a40;padding:4px 10px;font-size:14px;min-height:44px}.tools button[aria-pressed=true]{background:#101a40;color:#fff}.refs .tools{display:none}
 .pop{position:absolute;left:50%;top:40%;translate:-50% -50%;font:800 64px/1 "Barlow Condensed",sans-serif;color:#fff;-webkit-text-stroke:10px #101a40;paint-order:stroke fill;pointer-events:none;opacity:0;white-space:nowrap}
 .pop.on{animation:pop 1.5s ease-out}@keyframes pop{0%{opacity:0;scale:.4}14%{opacity:1;scale:1.12}24%{scale:1}75%{opacity:1}100%{opacity:0}}
-main{overflow-y:auto;padding:14px 16px calc(24px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
+main{overflow-y:auto;padding:14px 16px 24px;overscroll-behavior:contain}
 section{display:grid;gap:14px;max-width:760px;margin:auto}
-@media(min-width:900px){.app{grid-template:auto minmax(0,1fr)/minmax(0,1.35fr) minmax(400px,1fr)}header{grid-column:1/-1}header h1{font-size:32px}main{padding:20px 24px}.cap p{font-size:18px}.cap{bottom:18px}}
+@media(min-width:900px){.app{grid-template:auto minmax(0,1fr) auto/minmax(0,1.35fr) minmax(400px,1fr)}header,#tabs{grid-column:1/-1}#tabs{justify-content:center;grid-auto-columns:200px}header h1{font-size:32px}main{padding:20px 24px}.cap p{font-size:18px}.cap{bottom:18px}}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.two label{display:grid;gap:3px;font-size:14px;color:var(--dim)}.two select,.two input{color:var(--ink)}
 </style>
 <div class="app">
-<header><h1>AHS Tiger Wrestling</h1><nav class="menu" aria-label="Sections"><button id="nav" aria-expanded="false" aria-controls="navL"><span id="navT">Technique</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></button><div id="navL" hidden><button id="t-lab">Technique</button><button id="t-match">Match</button><button id="t-scoring">Scoring</button><button id="t-plan" hidden>Game plan</button><button id="fbTop" aria-haspopup="dialog" hidden>Feedback</button></div></nav></header>
+<header><button id="menuB" aria-haspopup="dialog"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Menu</button><h1>AHS Tiger Wrestling</h1></header>
 <div id="stage"><div class="score teams" id="teams" hidden><div class="who"><i id="swA"></i><span><small id="lbA">Shown by</small><span id="nmA"></span></span><span class="end"><b id="scA"></b></span></div><div class="clock" id="clk" hidden></div><label class="who pick r"><i id="swB"></i><span><small id="lbB">Against</small><span id="nmB"></span></span><span class="end"><b id="scB"></b><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></span><select id="labB" aria-label="Against"></select><select id="mO" aria-label="Opponent team" hidden></select></label></div>
 <div class="tools"><button id="balB" aria-pressed="true">Balance</button><button id="camB">Camera</button><button id="slowB" aria-pressed="true">Slow</button></div><div class="pop" id="pop"></div><div class="cap"><p id="cap" aria-live="polite">Loading the 3D mat…</p></div></div>
 <main id="main">
@@ -109,7 +112,7 @@ dl{margin:0;display:grid;gap:10px}dt{font-weight:700}dd{margin:0}
  <div id="duel" hidden></div>
  <div id="solo">
  <div id="setupM"><div class="two"><label>Your style<select id="mA"></select></label><label>Opponent style<select id="mB"></select></label><label>Periods<select id="mL"><option value="120">3 × 2:00</option><option value="90">3 × 1:30</option><option value="60">3 × 1:00</option></select></label><label>Format<select id="mF"><option value="one">Single match</option><option value="day">Three-match bracket</option></select></label></div></div>
- <div class="row"><button id="mGo" class="go">Start match</button><button id="mAuto">Watch it play out</button><span class="dim" id="mInfo"></span></div>
+ <div class="row"><button id="mGo" class="go">Start match</button><button id="mAuto">Watch it play out</button><button id="mFr">Challenge a friend</button><span class="dim" id="mInfo"></span></div>
  <div class="en" id="en"></div>
  <div id="ask"></div><div id="why"></div><ol class="log" id="log"></ol>
  </div>
@@ -152,12 +155,29 @@ dl{margin:0;display:grid;gap:10px}dt{font-weight:700}dd{margin:0}
  <div class="row"><button id="sim" class="go">Run the simulations</button><span class="dim" id="simS" aria-live="polite"></span></div>
  <div id="res"></div>
 </section>
-<style>.foot{max-width:760px;margin:26px auto 0;display:grid;gap:12px;border-top:2px solid var(--line);padding-top:18px}.foot p{overflow-wrap:anywhere}#fbD{border:2px solid var(--line);border-radius:18px;padding:0;width:min(400px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}#fbD::backdrop{background:#0a1130a6}#fbD>div{display:grid;gap:12px;padding:22px 20px 20px}#fbD h2{margin:0 0 6px;text-wrap:balance}#fbD .fb{justify-content:center;min-height:52px;background:var(--btn);border-color:var(--btn);color:#fff}#fbD button{min-height:48px}</style>
+<style>.foot{max-width:760px;margin:26px auto 0;display:grid;gap:12px;border-top:2px solid var(--line);padding-top:18px}.foot p{overflow-wrap:anywhere}</style>
 <footer class="foot">
 <p class="dim">Percentages come from a model tuned by hand, not from real match data. Use them to compare choices. Scoring follows the high school rule book (takedown 3, near fall 2 to 4). Learn throws and turns with a coach.</p>
 <p class="dim">Fan-made. Not an official site of AHS or any other school. School colors come from public listings and the singlets are a best guess. Wrestling styles are invented and say nothing about any real team or athlete.</p></footer>
-</main></div>
-<dialog id="fbD" aria-labelledby="fbH"><div><h2 id="fbH">Have an idea or found a problem?</h2><a class="fb" id="fbEnd" href="#">Send feedback</a><button id="fbX">Close</button></div></dialog>
+</main>
+<nav id="tabs" aria-label="Sections">
+<button id="t-lab"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.5" cy="4.5" r="2.3"/><path d="M13.5 8.5 8.5 12l4 3.5-2 5.5M12.5 15.5 5.5 17M13.5 8.5l3 4 4-.5"/></svg>Technique</button>
+<button id="t-match"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="5" r="2.3"/><circle cx="17" cy="5" r="2.3"/><path d="M6 9.5 3.5 15l1.5 6M18 9.5l2.5 5.5-1.5 6M6.5 10.5l5.5 2 5.5-2M8 15l4-2.5 4 2.5"/></svg>Challenge</button>
+<button id="t-scoring"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M12 5v14M6 9h2v6M15.5 9h2.5v3h-2.5v3H18"/></svg>Scoring</button>
+<button id="t-plan" hidden>Game plan</button>
+</nav></div>
+<style>
+#menu{margin:0;border:0;padding:0;width:min(340px,88vw);height:100%;max-height:none;max-width:none;background:var(--bg);color:var(--ink);overflow-y:auto;box-shadow:8px 0 30px #0006}#menu::backdrop{background:#0a1130a6}
+#menu[open]{animation:slide .2s ease-out}@keyframes slide{from{translate:-100% 0}}
+#menu>div{display:grid;gap:22px;padding:4px 20px calc(24px + env(safe-area-inset-bottom,0px))}#menu header{padding:0;justify-content:space-between}#menu header button{display:grid;place-items:center;width:44px;padding:0;margin-right:-10px;border-color:transparent}
+#menu label{display:grid;gap:4px;font-weight:600}#menu input,#menu select{min-height:48px;width:100%;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:4px 12px;font-size:16px;font-weight:500}#menu small{font-weight:400}
+#setupM[hidden]~.row #mFr{display:none}
+#fbBox{display:grid;gap:12px;border-top:2px solid var(--line);padding-top:22px}#fbBox .fb{justify-content:center;min-height:48px}
+</style>
+<dialog id="menu" aria-labelledby="menuH"><div><header><h2 id="menuH">Profile</h2><button id="menuX" aria-label="Close menu" autofocus><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+<label>Your name<input id="pfN" maxlength="12" autocomplete="off" enterkeyhint="done" placeholder="Nickname"><small>Friends you challenge will see this.</small></label>
+<label>Home school<select id="pfS"></select><small>Your wrestler wears its colors.</small></label>
+<div id="fbBox" hidden><h3>Have an idea or found a problem?</h3><a class="fb" id="fbEnd" href="#">Send feedback</a></div></div></dialog>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 // ---- Match engine --------------------------------------------------------
@@ -488,7 +508,7 @@ const ROSTER={
 };
 // Schools: colors from public listings, singlet designs are a best guess. mark is plain lettering, not a logo.
 const SCHOOLS={
- analy:{name:'AHS Tigers',mascot:'',suit:'#1f45c4',trim:'#ffffff',side:'#d4202f',mark:'AHS',stripes:1},
+ analy:{name:'AHS Tigers',mascot:'',one:'Tiger',suit:'#1f45c4',trim:'#ffffff',side:'#d4202f',mark:'AHS',stripes:1},
  petaluma:{name:'Petaluma',mascot:'Trojans',suit:'#5b2a96',trim:'#ffffff',side:'#ffffff',mark:'PHS'},
  casa:{name:'Casa Grande',mascot:'Gauchos',suit:'#0b7a41',trim:'#ffc42e',side:'#ffc42e',mark:'CG'},
  windsor:{name:'Windsor',mascot:'Jaguars',suit:'#26262b',trim:'#e6b325',side:'#e6b325',mark:'WHS'},
@@ -500,8 +520,9 @@ const SCHOOLS={
  carrillo:{name:'Maria Carrillo',mascot:'Pumas',suit:'#17492f',trim:'#cdb968',side:'#18181c',mark:'MCHS'},
  newman:{name:'Cardinal Newman',mascot:'Cardinals',suit:'#b5122f',trim:'#f7c440',side:'#f7c440',mark:'CN'}
 };
-// The other Tiger in a challenge between teammates: the same singlet in white. Kept out of the school lists.
-Object.defineProperty(SCHOOLS,'tiger2',{value:{name:'AHS Tigers',mascot:'',suit:'#f4f6fb',trim:'#1f45c4',side:'#d4202f',mark:'AHS',stripes:1}});
+// The friend in a challenge: the home school's singlet in white. Kept out of the school lists. home2nd() fills it in.
+Object.defineProperty(SCHOOLS,'away',{value:{}});
+const home2nd=k=>{const h=SCHOOLS[k];Object.assign(SCHOOLS.away,{...h,stripes:h.stripes,suit:'#f4f6fb',trim:h.suit,side:h.side==='#ffffff'?h.suit:h.side})};home2nd('analy');
 // Lab sequences: [pose, seconds, caption]
 const FX={
  sprawl:[['dl1',.7,'The shot goes in, but there is no surprise and no drive behind it.'],['sp1',.7,'Defender throws the hips back. All that weight lands on the shooter\'s shoulders.'],['fh',.8,'Now the shooter is stuck in a front headlock.'],['gb',.7,'Defender circles to the side.'],['top~',.9,'Go-behind. The shot just cost 3 points.']],
@@ -729,11 +750,12 @@ class Stage{
   const S=this.S=new THREE.Scene();this.cam=new THREE.PerspectiveCamera(32,1,.1,60);
   S.add(new THREE.HemisphereLight('#ffffff','#8899dd',.62));const L=this.L=new THREE.DirectionalLight('#fff6e6',.75);L.position.set(2.4,5.5,3.2);L.castShadow=true;L.shadow.mapSize.set(1024,1024);Object.assign(L.shadow.camera,{left:-2.6,right:2.6,top:2.6,bottom:-2.6,near:1,far:12});L.shadow.bias=-.0015;S.add(L,L.target);
   // mat
+  this.mark='AHS';
   const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d'),mat=()=>{g.fillStyle='#b4bfdd';g.fillRect(0,0,1024,1024);g.strokeStyle='rgba(20,40,120,.10)';g.lineWidth=3;for(const q of[256,512,768]){g.beginPath();g.moveTo(q,0);g.lineTo(q,1024);g.stroke()}
    g.strokeStyle='#1f45c4';g.lineWidth=20;g.beginPath();g.arc(512,512,452,0,7);g.stroke();g.lineWidth=11;g.beginPath();g.arc(512,512,158,0,7);g.stroke();
-   g.fillStyle='rgba(31,69,196,.30)';g.textAlign='center';g.textBaseline='middle';g.font='800 150px "Barlow Condensed","Arial Narrow",sans-serif';g.fillText('AHS',512,520);
+   g.fillStyle='rgba(31,69,196,.30)';g.textAlign='center';g.textBaseline='middle';g.font='800 150px "Barlow Condensed","Arial Narrow",sans-serif';g.fillText(this.mark,512,520);
    g.lineWidth=6;g.strokeStyle='#d4202f';g.strokeRect(478,490,68,44)};mat();
-  const t=new THREE.CanvasTexture(c);t.anisotropy=8;const m=new THREE.Mesh(new THREE.CylinderGeometry(4.6,4.6,.1,72),[new THREE.MeshLambertMaterial({color:'#16338f'}),new THREE.MeshLambertMaterial({map:t}),new THREE.MeshLambertMaterial({color:'#16338f'})]);m.position.y=-.05;m.receiveShadow=true;S.add(m);
+  const t=new THREE.CanvasTexture(c);t.anisotropy=8;this.setMark=k=>{if(k===this.mark)return;this.mark=k;mat();t.needsUpdate=true;this.dirty=1};const m=new THREE.Mesh(new THREE.CylinderGeometry(4.6,4.6,.1,72),[new THREE.MeshLambertMaterial({color:'#16338f'}),new THREE.MeshLambertMaterial({map:t}),new THREE.MeshLambertMaterial({color:'#16338f'})]);m.position.y=-.05;m.receiveShadow=true;S.add(m);
   document.fonts?.load('800 60px "Barlow Condensed"').then(()=>{mat();t.needsUpdate=true;for(const f of this.F)f.set(f.sc,f.id);this.dirty=1}).catch(()=>{});
   this.F=[new Fighter(S,'analy','dropwire'),new Fighter(S,'petaluma','tidewall')];
   // balance overlay
@@ -865,17 +887,21 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const PLAN=false;
 const KEY='ahs-tigers-v1',FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLScLxQHT_LSA72MSiEukXCu0NXekb3ZiIMYEHmtw9rsor-xa4Q/viewform',hot=window.claude?.hot;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(me))}catch(e){}};
-// The home team is always AHS Tigers.
-const HOME='analy',fresh=(id,name)=>({id,sc:HOME,name:name||SCHOOLS[HOME].name,s:{...ROSTER[id].s},plan:{...ROSTER[id].plan}});
+// The home school is AHS Tigers unless someone picks another in the menu.
+const HKEY='ahs-tigers-home',real=k=>Object.keys(SCHOOLS).includes(k),rivalOf=k=>k==='petaluma'?'analy':'petaluma';
+let HOME='analy';try{const k=localStorage.getItem(HKEY);if(real(k))HOME=k}catch(e){}
+home2nd(HOME);
+const fresh=(id,name)=>({id,sc:HOME,name:name||SCHOOLS[HOME].name,s:{...ROSTER[id].s},plan:{...ROSTER[id].plan}});
 const TABS=['lab','match','scoring',...(PLAN?['plan']:[])];
-let me=fresh('rookie'),st=null,tab='lab',mv=M[0],on=[1,1,1],roles=[0,1],lab={},mt=null,busy=false,day=null,simRun=0,school='petaluma',duel=null;
-// myName() is the short form for sentences: "Tiger hits the double leg". The team bar shows the full name.
+let me=fresh('rookie'),st=null,tab='lab',mv=M[0],on=[1,1,1],roles=[0,1],lab={},mt=null,busy=false,day=null,simRun=0,school=rivalOf(HOME),duel=null;
+// Short names for sentences: "Tiger hits the double leg", "AHS stops it". The team bar shows full names.
+const one=k=>SCHOOLS[k].one||SCHOOLS[k].mascot.replace(/s$/,''),said=k=>k==='analy'?'AHS':SCHOOLS[k].name;
 // With Game plan off, a wrestler is just their style, so saved ratings can't change results out of sight.
-const you=()=>PLAN?{s:me.s,plan:me.plan}:{s:ROSTER[me.id].s,plan:ROSTER[me.id].plan},myName=()=>PLAN?me.name:'Tiger',hero=id=>({s:ROSTER[id].s,plan:ROSTER[id].plan});
+const you=()=>PLAN?{s:me.s,plan:me.plan}:{s:ROSTER[me.id].s,plan:ROSTER[me.id].plan},myName=()=>PLAN?me.name:one(HOME),hero=id=>({s:ROSTER[id].s,plan:ROSTER[id].plan});
 const boot=d=>{let o=d&&d.me;if(!o)try{o=JSON.parse(localStorage.getItem(KEY));if(!o&&(o=JSON.parse(localStorage.getItem('mat-heroes-v1'))))delete o.name}catch(e){}
  if(o&&ROSTER[o.id]){const f=fresh(o.id);me={id:o.id,sc:HOME,name:String(o.sc===HOME&&o.name!=='Analy'&&o.name||f.name).slice(0,14),s:{...f.s,...o.s},plan:{...f.plan,...o.plan}}}
  try{st=new Stage($('stage'))}catch(e){$('cap').textContent='This browser could not start 3D graphics. The text, match and game plan still work.'}
- fill();$('t-plan').hidden=!PLAN;if(d&&d.tab)tab=d.tab;if(!TABS.includes(tab))tab='lab';show(tab)};
+ if(st)st.setMark(SCHOOLS[HOME].mark);fill();$('t-plan').hidden=!PLAN;if(d&&d.tab)tab=d.tab;if(!TABS.includes(tab))tab='lab';show(tab)};
 const cap=t=>{$('cap').textContent=t||''};
 const pop=t=>{const e=$('pop');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')};
 const setF=(i,sc,id)=>{if(st&&(st.F[i].id!==id||st.F[i].sc!==sc)){st.F[i].set(sc,id);st.dirty=1}};
@@ -884,9 +910,9 @@ const setF=(i,sc,id)=>{if(st&&(st.F[i].id!==id||st.F[i].sc!==sc)){st.F[i].set(sc
 const board=(a,b,sa,sb,c,sub)=>{const L=tab==='lab',T=$('teams'),live=c!==undefined,lock=!L&&(tab!=='match'||!duel&&$('setupM').hidden);T.hidden=tab==='scoring';T.classList.toggle('live',live);T.classList.toggle('lock',lock);
  [[a,'A',sa,L?'Shown by':duel?'You':'Home'],[b,'B',sb,L?'Against':'Opponent']].forEach(([t,k,n,l])=>{$('sw'+k).style.background=SCHOOLS[t.sc].suit;$('nm'+k).textContent=t.name;$('sc'+k).textContent=n===undefined?'':n;$('lb'+k).textContent=l});
  $('labB').hidden=!L;$('mO').hidden=L||lock;$('clk').hidden=!live;if(live)$('clk').innerHTML=`${c}<small>${sub}</small>`};
-const R=sc=>({sc,name:SCHOOLS[sc].name}),ME=()=>({sc:HOME,name:PLAN?me.name:SCHOOLS[HOME].name}),on2=()=>SCHOOLS[mt.os].name;
+const R=sc=>({sc,name:SCHOOLS[sc].name}),ME=()=>({sc:HOME,name:PLAN?me.name:SCHOOLS[HOME].name}),on2=()=>said(mt.os);
 const opts=(o,s)=>Object.entries(o).map(([k,n])=>`<option value="${k}"${k===s?' selected':''}>${esc(n)}</option>`).join('');
-const names=()=>Object.fromEntries(Object.entries(ROSTER).map(([k,r])=>[k,r.name])),rivals=()=>Object.fromEntries(Object.entries(SCHOOLS).filter(([k])=>k!==HOME).map(([k,s])=>[k,`${s.name} ${s.mascot}`]));
+const names=()=>Object.fromEntries(Object.entries(ROSTER).map(([k,r])=>[k,r.name])),rivals=()=>Object.fromEntries(Object.entries(SCHOOLS).filter(([k])=>k!==HOME).map(([k,s])=>[k,`${s.name} ${s.mascot}`.trim()]));
 
 // The level slider decides which techniques are in the menu and in random play.
 const LKEY='ahs-tigers-level',bars=n=>`<svg class="bars" viewBox="0 0 18 16" aria-hidden="true">${[[1,6],[7,10],[13,15]].map(([x,h],i)=>`<rect class="${i<n?'on':''}" x="${x}" y="${16-h}" width="4" height="${h}" rx="1"/>`).join('')}</svg>`;
@@ -900,16 +926,27 @@ function setLevel(n){if(n===level)return;level=n;try{localStorage.setItem(LKEY,n
  fillMoves();lab.bag=shuffled();if(LEVEL[mv.id]<=level){$('mv').value=mv.id;lab.bag=lab.bag.filter(k=>k!==mv.id);if(lab.wait){stopNext();playNext()}}else openMove(lab.bag[0])}
 function fill(){
  fillMoves();
- $('labB').innerHTML=opts(rivals());fillOpp();$('mA').innerHTML=$('pA').innerHTML=opts(names(),me.id);$('mB').innerHTML=opts(Object.fromEntries(Object.entries(names()).filter(([k])=>k!=='rookie')),'dropwire');$('labB').value='petaluma';
+ $('labB').innerHTML=opts(rivals());fillOpp();$('mA').innerHTML=$('pA').innerHTML=opts(names(),me.id);$('mB').innerHTML=opts(Object.fromEntries(Object.entries(names()).filter(([k])=>k!=='rookie')),'dropwire');$('labB').value=rivalOf(HOME);
+ $('pfS').innerHTML=opts({...Object.fromEntries(Object.entries(SCHOOLS).map(([k,s])=>[k,`${s.name} ${s.mascot}`.trim()]))},HOME)
 }
-function show(t){stopNext();tab=t;if(st)st.mode('mat');$('stage').classList.toggle('refs',t==='scoring');for(const k of['lab','match','scoring','plan']){$(k).hidden=k!==t;const b=$('t-'+k);k===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(k===t)$('navT').textContent=b.textContent}$('main').scrollTop=0;
+function show(t){stopNext();tab=t;if(st)st.mode('mat');$('stage').classList.toggle('refs',t==='scoring');for(const k of['lab','match','scoring','plan']){$(k).hidden=k!==t;const b=$('t-'+k);k===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}$('main').scrollTop=0;
  if(t==='lab')openMove(mv.id);if(t==='match')duel?duelHome():($('duel').hidden=true,$('solo').hidden=false,matchHome());if(t==='plan')planHome();if(t==='scoring')scoringHome()}
-for(const k of['lab','match','scoring','plan'])$('t-'+k).onclick=()=>{menu(false,true);busy=false;show(k)};
-// Section menu in the header. Feedback is a plain link in it, so it always opens the form.
-const menu=(open,back)=>{$('navL').hidden=!open;$('nav').setAttribute('aria-expanded',open);if(open)($('navL').querySelector('[aria-current]')||$('t-lab')).focus({preventScroll:true});else if(back)$('nav').focus({preventScroll:true})};
-$('nav').onclick=()=>menu($('navL').hidden);
-document.addEventListener('pointerdown',e=>{if(!$('navL').hidden&&!e.target.closest('.menu'))menu(false)},true);
-document.querySelector('.menu').onkeydown=e=>{if($('navL').hidden)return;if(e.key==='Escape')return menu(false,true);const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();const L=[...$('navL').children].filter(x=>!x.hidden);L[(L.indexOf(document.activeElement)+d+L.length)%L.length].focus()};
+for(const k of['lab','match','scoring','plan'])$('t-'+k).onclick=()=>{busy=false;show(k)};
+
+// Menu: name, home school and feedback -----------------------------------------
+$('menuB').onclick=()=>{$('pfN').value=cleanName(store(NKEY));$('pfS').value=HOME;$('menu').showModal()};
+$('menuX').onclick=()=>$('menu').close();$('menu').onclick=e=>{if(e.target===$('menu'))$('menu').close()};
+$('pfN').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();$('menu').close()}};
+$('pfN').onchange=e=>{const n=e.target.value=cleanName(e.target.value);store(NKEY,n);
+ // A challenge that hasn't been sent yet picks up the new name.
+ if(duel&&!duel.turns.length){duel.names[0]=n;if(tab==='match')duelHome()}};
+$('pfS').onchange=e=>{const k=e.target.value;if(!real(k)||k===HOME)return;HOME=me.sc=k;home2nd(k);try{localStorage.setItem(HKEY,k)}catch(x){}save();
+ // The new home school can't also be the opponent.
+ if(mt&&(mt.os===k||day)){mt=null;day=null}if(school===k)school=rivalOf(k);const b=$('labB').value;
+ $('labB').innerHTML=opts(rivals());$('labB').value=b===k?rivalOf(k):b;if(b===k)lab.pick=0;fillOpp();
+ if(st){st.F[1].sc=null;st.setMark(SCHOOLS[k].mark)}busy=false;show(tab)};
+// Feedback is a plain link to the form. It stays hidden until FEEDBACK_URL is set.
+$('fbBox').hidden=!FEEDBACK_URL;$('fbEnd').href=FEEDBACK_URL;$('fbEnd').onclick=()=>setTimeout(()=>$('menu').close(),300);
 
 // Technique lab ---------------------------------------------------------------
 // Slow is on to begin with. slow() gives the speed to use: the first number when it's on, the second when it's off.
@@ -924,7 +961,7 @@ function playNext(){
  if(!lab.bag.length){lab.bag=shuffled();if(lab.bag[0]===mv.id)lab.bag.push(lab.bag.shift())}
  const id=lab.bag[0];cap('Up next: '+mvName(MV[id]));
  lab.wait=setTimeout(()=>{lab.wait=0;if(tab==='lab')openMove(id)},2200)}
-function openMove(id){mv=MV[id];lab.bag=(lab.bag||shuffled()).filter(k=>k!==id);on=[1,1,1];$('mv').value=id;if(!lab.pick){const L=Object.keys(SCHOOLS).slice(1);$('labB').value=L[M.indexOf(mv)%L.length]}
+function openMove(id){mv=MV[id];lab.bag=(lab.bag||shuffled()).filter(k=>k!==id);on=[1,1,1];$('mv').value=id;if(!lab.pick){const L=Object.keys(SCHOOLS).filter(k=>k!==HOME);$('labB').value=L[M.indexOf(mv)%L.length]}
  $('mvT').textContent=mvName(mv);$('mvO').textContent=mv.one;$('mvP').innerHTML=`${bars(LEVEL[mv.id])} ${LEVELS[LEVEL[mv.id]]} · ${mv.g} · ${mv.pts}`;$('drill').textContent=mv.drill;$('legal').textContent=mv.legal;drawKeys();run(true,true)}
 function drawKeys(){
  $('keys').innerHTML=mv.keys.map((k,i)=>`<button class="key" role="switch" aria-checked="${!!on[i]}" data-k="${i}"><i></i><b>${k[0]}</b><span>${on[i]?k[1]:k[2]}</span></button>`).join('');
@@ -969,7 +1006,7 @@ function start(auto){$('mA').value=me.id;
  if($('mF').value==='day'){if(!day||day.done){const pool=Object.keys(ROSTER).filter(k=>k!=='rookie'&&k!==me.id).sort(()=>Math.random()-.5);const sc=Object.keys(SCHOOLS).filter(k=>k!==me.sc).sort(()=>Math.random()-.5);day={r:0,e:100,pool:pool.slice(0,3),sc}}$('mB').value=day.pool[day.r];school=$('mO').value=day.sc[day.r]}else day=null;
  mt={o:opp(),os:school,auto,rows:[]};mt.m=new Match(you(),hero(mt.o),{len:+$('mL').value,e0:day?day.e:100,e1:day?[100,92,86][day.r]:100});setF(0,me.sc,me.id);setF(1,mt.os,mt.o);busy=false;
  $('mInfo').textContent=day?ROUND[day.r]:'';$('mGo').textContent='Restart match';$('why').innerHTML='';$('log').innerHTML='';if(st)st.load([['neutral',.4,'']],[0,1],{fresh:true});cap('Whistle.');next()}
-$('mGo').onclick=()=>start(false);$('mAuto').onclick=()=>{if(mt&&!mt.m.over){mt.auto=!mt.auto;if(!busy)next()}else start(true)};
+$('mGo').onclick=()=>start(false);$('mFr').onclick=()=>openDuel('new');$('mAuto').onclick=()=>{if(mt&&!mt.m.over){mt.auto=!mt.auto;if(!busy)next()}else start(true)};
 function energy(){const m=mt.m;$('en').innerHTML=[myName(),on2()].map((n,i)=>`<div>${esc(n)} energy<div class="bar"><i style="width:${m.en[i]}%;background:var(${m.en[i]<40?'--red':'--good'})"></i></div></div>`).join('')}
 const POS={neutral:'On your feet, apart',tie:'Tied up on your feet',top:'You are on top',flat:'On top, and they are flat',bot:'You are on the bottom',under:'You are flat on your belly'};
 const TIP={fake:'Sets up your next shot',tie:'Opens snaps, drags and a better single',circle:'Get energy back, but risk a stall call',ride:'Burns clock and tires them out',cut:'Gives 1, chases a new 3',hands:'Makes your next escape easier',base:'Get off your belly first'};
@@ -1035,10 +1072,10 @@ function showSignal(id){sigId=id;if(id.startsWith('near'))nf=id;for(const e of d
  const own=id==='stalling'||id==='caution',side=own?!red:red,add=own?` Here that is ${side?'red':'green'}.`:'';
  if(st)st.signal(id,side,c=>{if(tab==='scoring')cap(c+add)});else cap(SIGNAL[id].map(x=>x[2]).filter(Boolean).join(' '))}
 // The wrestlers do the move, then the referee signals it.
-function showMove(id){if(!st)return;const g=id==='near2'?nf:id,[P0,who]=ACTION[id];st.mode('mat');setF(0,'analy','rookie');setF(1,'petaluma','metronome');cap(E2[id]);st.speed=.75;
+function showMove(id){if(!st)return;const g=id==='near2'?nf:id,[P0,who]=ACTION[id];st.mode('mat');setF(0,HOME,'rookie');setF(1,rivalOf(HOME),'metronome');cap(E2[id](one(HOME),said(rivalOf(HOME))));st.speed=.75;
  st.load(P0.map((k,i)=>[k,i===P0.length-1?1.1:.4,null]),who?[1,0]:[0,1],{fresh:true,onEnd:()=>{if(tab==='scoring')showSignal(g)}});st.snapCam=1}
-const E2={takedown:'Tiger scores a takedown.',reversal:'Tiger starts on the bottom and ends up on top.',escape:'Tiger starts on the bottom and gets free.',near2:'Tiger turns Petaluma and holds the back close to the mat.',fall:'Tiger holds both of Petaluma\'s shoulders down.'};
-function scoringHome(){board(ME(),R('petaluma'));showSignal(sigId)}
+const E2={takedown:a=>`${a} scores a takedown.`,reversal:a=>`${a} starts on the bottom and ends up on top.`,escape:a=>`${a} starts on the bottom and gets free.`,near2:(a,b)=>`${a} turns ${b} and holds the back close to the mat.`,fall:(a,b)=>`${a} holds both of ${b}'s shoulders down.`};
+function scoringHome(){board(ME(),R(rivalOf(HOME)));showSignal(sigId)}
 for(const [i,r]of[['sideG',false],['sideR',true]])$(i).onclick=()=>{red=r;$('sideG').setAttribute('aria-pressed',!r);$('sideR').setAttribute('aria-pressed',r);showSignal(sigId)};
 $('scoring').onclick=e=>{const b=e.target.closest('[data-g],[data-a]');if(!b)return;b.dataset.g?showSignal(b.dataset.g):showMove(b.dataset.a)};
 
@@ -1049,7 +1086,7 @@ function planHome(){busy=false;$('pA').value=me.id;$('pN').value=me.name;
  for(const q of Q){const e=$('q-'+q),val=me.plan[q];if(q==='setup'||q==='pace'){const o=[...e.options].map(x=>+x.value);e.value=o.reduce((a,b)=>Math.abs(b-val)<Math.abs(a-val)?b:a);me.plan[q]=+e.value}else e.value=val}
  setF(0,me.sc,me.id);planB();cap(ROSTER[me.id].blurb);if(st){st.load([['neutral',.3,null]],[0,1],{fresh:true});st.snapCam=1}
  if(!$('res').innerHTML)simulate()}
-const planB=()=>{const o=me.sc==='petaluma'?'analy':'petaluma';setF(1,o,'tidewall');board(ME(),R(o))};
+const planB=()=>{const o=rivalOf(HOME);setF(1,o,'tidewall');board(ME(),R(o))};
 const stale=()=>{simRun++;$('simS').textContent='Settings changed. Run it again.';$('sim').disabled=false;save();if(mt)mt=null};
 $('pA').onchange=e=>{me=fresh(e.target.value,me.sc,me.name);save();mt=null;planHome();simulate()};
 $('pN').oninput=e=>{me.name=e.target.value||SCHOOLS[me.sc].name;save();planB()};
@@ -1114,12 +1151,12 @@ const line2=(ev,g)=>{const n=E[ev.id].name.toLowerCase(),a=g.names[ev.i],b=g.nam
  const p=ev.pts.map(q=>`${q[2]} ${g.names[q[0]]}, ${q[1]}`).join('. ');if(ev.ok)return ev.id==='breakdown'?`${a} breaks ${b} down flat.`:ev.id==='base'?`${a} gets back to hands and knees.`:`${a} hits the ${n}. ${p}.`;return ev.ctr?`${b} stops the ${n} and scores. ${p}.`:`${b} stops the ${n}.`};
 const read2=(ev,g)=>{if(ev.read===null)return'';const d=DUEL[ev.place].def[ev.d][0].toLowerCase(),w=DUEL.why[ev.id][ev.read?0:1],b=ev.i===g.me?who(g)+' chose':'You chose';
  return`${b} “${d}”: ${ev.read?'the right read':'not the best read'}. ${w}${ev.read&&ev.ok?' It still got through this time.':!ev.read&&!ev.ok?' It could have worked, but not this time.':''}`};
-const board2=(g,sc,n)=>board({sc:HOME,name:mine(g)},{sc:'tiger2',name:who(g)},sc[g.me],sc[1-g.me],Math.min(n+(replay(g.id,g.turns.slice(0,n)).over?0:1),DUEL.max),'of '+(n>=DUEL.limit?DUEL.max:DUEL.limit));
-function duelHome(){const g=duel;if(!g)return;busy=false;$('solo').hidden=true;$('duel').hidden=false;setF(0,HOME,'rookie');setF(1,'tiger2','rookie');
+const board2=(g,sc,n)=>board({sc:HOME,name:mine(g)},{sc:'away',name:who(g)},sc[g.me],sc[1-g.me],Math.min(n+(replay(g.id,g.turns.slice(0,n)).over?0:1),DUEL.max),'of '+(n>=DUEL.limit?DUEL.max:DUEL.limit));
+function duelHome(){const g=duel;if(!g)return;busy=false;$('solo').hidden=true;$('duel').hidden=false;setF(0,HOME,'rookie');setF(1,'away','rookie');
  const r=replay(g.id,g.turns);
- if(inClaude){board({sc:HOME,name:'AHS Tigers'},{sc:'tiger2',name:'Your friend'});cap('Challenges run on the website.');$('duel').innerHTML=`<h2>Challenge a friend</h2><p>Challenges run on the public website, so your friend can open them without an account.</p><div class="send"><a href="${SITE}#challenge">Open the website</a><button data-x="leave">Wrestle a school</button></div>`;return}
+ if(inClaude){board(ME(),{sc:'away',name:'Your friend'});cap('Challenges run on the website.');$('duel').innerHTML=`<h2>Challenge a friend</h2><p>Challenges run on the public website, so your friend can open them without an account.</p><div class="send"><a href="${SITE}#challenge">Open the website</a><button data-x="leave">Wrestle a school</button></div>`;return}
  if(g.seen<r.n)return showExchange(g,r,r.evs[g.seen]);
- rest(r);board2(g,r.score,r.n);if(!g.turns.length)board({sc:HOME,name:g.names[0]||'You'},{sc:'tiger2',name:g.names[1]||'Your friend'});duelPanel(g,r)}
+ rest(r);board2(g,r.score,r.n);if(!g.turns.length)board({sc:HOME,name:g.names[0]||'You'},{sc:'away',name:g.names[1]||'Your friend'});duelPanel(g,r)}
 function rest(r){if(!st)return;const a=r.ctl<0?0:r.ctl===duel.me?0:1;st.speed=slow(.5,1.5);st.load([[r.pos==='mat'?(r.flat?'flat':'top'):'neutral',.2,null]],[a,1-a],{fresh:true})}
 function showExchange(g,r,ev){busy=true;const before=g.seen?r.evs[g.seen-1].score:[0,0];board2(g,before,g.seen);
  cap(`${g.names[ev.i]}: ${E[ev.id].name.toLowerCase()}`);$('duel').innerHTML=`<div class="ex"><b>${esc(g.names[ev.i])} tried: ${E[ev.id].name.toLowerCase()}</b><span>Watch what happens.</span></div>`;
@@ -1166,10 +1203,6 @@ $('duel').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;cons
  else if(d.o){g.draft=+d.o;duelPanel(g,replay(g.id,g.turns));$('main').scrollTop=0}
  // A defense is final as soon as it's tapped, and is stored before anything is shown.
  else if(d.d){const t=g.turns;t[t.length-1]=[t[t.length-1][0],+d.d];keep(g);$('main').scrollTop=0;duelHome()}};
-// Feedback opens a small dialog with a plain link to the form. The menu item stays hidden until FEEDBACK_URL is set.
-$('fbTop').hidden=!FEEDBACK_URL;$('fbEnd').href=FEEDBACK_URL;
-$('fbTop').onclick=()=>{menu(false,true);$('fbD').showModal()};$('fbX').onclick=()=>$('fbD').close();
-$('fbD').onclick=e=>{if(e.target===$('fbD'))$('fbD').close()};$('fbEnd').onclick=()=>setTimeout(()=>$('fbD').close(),300);
 hot?.snapshot?.(()=>({me,tab}));
 hot?.ready?hot.ready(boot):boot(hot?.data||{});
 onhashchange=readHash;readHash();

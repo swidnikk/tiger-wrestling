@@ -13,7 +13,7 @@ const ROSTER={
 };
 // Schools: colors from public listings, singlet designs are a best guess. mark is plain lettering, not a logo.
 const SCHOOLS={
- analy:{name:'AHS Tigers',mascot:'',suit:'#1f45c4',trim:'#ffffff',side:'#d4202f',mark:'AHS',stripes:1},
+ analy:{name:'AHS Tigers',mascot:'',one:'Tiger',suit:'#1f45c4',trim:'#ffffff',side:'#d4202f',mark:'AHS',stripes:1},
  petaluma:{name:'Petaluma',mascot:'Trojans',suit:'#5b2a96',trim:'#ffffff',side:'#ffffff',mark:'PHS'},
  casa:{name:'Casa Grande',mascot:'Gauchos',suit:'#0b7a41',trim:'#ffc42e',side:'#ffc42e',mark:'CG'},
  windsor:{name:'Windsor',mascot:'Jaguars',suit:'#26262b',trim:'#e6b325',side:'#e6b325',mark:'WHS'},
@@ -25,8 +25,9 @@ const SCHOOLS={
  carrillo:{name:'Maria Carrillo',mascot:'Pumas',suit:'#17492f',trim:'#cdb968',side:'#18181c',mark:'MCHS'},
  newman:{name:'Cardinal Newman',mascot:'Cardinals',suit:'#b5122f',trim:'#f7c440',side:'#f7c440',mark:'CN'}
 };
-// The other Tiger in a challenge between teammates: the same singlet in white. Kept out of the school lists.
-Object.defineProperty(SCHOOLS,'tiger2',{value:{name:'AHS Tigers',mascot:'',suit:'#f4f6fb',trim:'#1f45c4',side:'#d4202f',mark:'AHS',stripes:1}});
+// The friend in a challenge: the home school's singlet in white. Kept out of the school lists. home2nd() fills it in.
+Object.defineProperty(SCHOOLS,'away',{value:{}});
+const home2nd=k=>{const h=SCHOOLS[k];Object.assign(SCHOOLS.away,{...h,stripes:h.stripes,suit:'#f4f6fb',trim:h.suit,side:h.side==='#ffffff'?h.suit:h.side})};home2nd('analy');
 // Lab sequences: [pose, seconds, caption]
 const FX={
  sprawl:[['dl1',.7,'The shot goes in, but there is no surprise and no drive behind it.'],['sp1',.7,'Defender throws the hips back. All that weight lands on the shooter\'s shoulders.'],['fh',.8,'Now the shooter is stuck in a front headlock.'],['gb',.7,'Defender circles to the side.'],['top~',.9,'Go-behind. The shot just cost 3 points.']],
