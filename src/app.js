@@ -5,17 +5,21 @@ const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#
 const PLAN=false;
 const KEY='ahs-tigers-v1',FEEDBACK_URL='https://docs.google.com/forms/d/e/1FAIpQLScLxQHT_LSA72MSiEukXCu0NXekb3ZiIMYEHmtw9rsor-xa4Q/viewform',hot=window.claude?.hot;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(me))}catch(e){}};
-// The home team is always AHS Tigers.
-const HOME='analy',fresh=(id,name)=>({id,sc:HOME,name:name||SCHOOLS[HOME].name,s:{...ROSTER[id].s},plan:{...ROSTER[id].plan}});
+// The home school is AHS Tigers unless someone picks another in the menu.
+const HKEY='ahs-tigers-home',real=k=>Object.keys(SCHOOLS).includes(k),rivalOf=k=>k==='petaluma'?'analy':'petaluma';
+let HOME='analy';try{const k=localStorage.getItem(HKEY);if(real(k))HOME=k}catch(e){}
+home2nd(HOME);
+const fresh=(id,name)=>({id,sc:HOME,name:name||SCHOOLS[HOME].name,s:{...ROSTER[id].s},plan:{...ROSTER[id].plan}});
 const TABS=['lab','match','scoring',...(PLAN?['plan']:[])];
-let me=fresh('rookie'),st=null,tab='lab',mv=M[0],on=[1,1,1],roles=[0,1],lab={},mt=null,busy=false,day=null,simRun=0,school='petaluma',duel=null;
-// myName() is the short form for sentences: "Tiger hits the double leg". The team bar shows the full name.
+let me=fresh('rookie'),st=null,tab='lab',mv=M[0],on=[1,1,1],roles=[0,1],lab={},mt=null,busy=false,day=null,simRun=0,school=rivalOf(HOME),duel=null;
+// Short names for sentences: "Tiger hits the double leg", "AHS stops it". The team bar shows full names.
+const one=k=>SCHOOLS[k].one||SCHOOLS[k].mascot.replace(/s$/,''),said=k=>k==='analy'?'AHS':SCHOOLS[k].name;
 // With Game plan off, a wrestler is just their style, so saved ratings can't change results out of sight.
-const you=()=>PLAN?{s:me.s,plan:me.plan}:{s:ROSTER[me.id].s,plan:ROSTER[me.id].plan},myName=()=>PLAN?me.name:'Tiger',hero=id=>({s:ROSTER[id].s,plan:ROSTER[id].plan});
+const you=()=>PLAN?{s:me.s,plan:me.plan}:{s:ROSTER[me.id].s,plan:ROSTER[me.id].plan},myName=()=>PLAN?me.name:one(HOME),hero=id=>({s:ROSTER[id].s,plan:ROSTER[id].plan});
 const boot=d=>{let o=d&&d.me;if(!o)try{o=JSON.parse(localStorage.getItem(KEY));if(!o&&(o=JSON.parse(localStorage.getItem('mat-heroes-v1'))))delete o.name}catch(e){}
  if(o&&ROSTER[o.id]){const f=fresh(o.id);me={id:o.id,sc:HOME,name:String(o.sc===HOME&&o.name!=='Analy'&&o.name||f.name).slice(0,14),s:{...f.s,...o.s},plan:{...f.plan,...o.plan}}}
  try{st=new Stage($('stage'))}catch(e){$('cap').textContent='This browser could not start 3D graphics. The text, match and game plan still work.'}
- fill();$('t-plan').hidden=!PLAN;if(d&&d.tab)tab=d.tab;if(!TABS.includes(tab))tab='lab';show(tab)};
+ if(st)st.setMark(SCHOOLS[HOME].mark);fill();$('t-plan').hidden=!PLAN;if(d&&d.tab)tab=d.tab;if(!TABS.includes(tab))tab='lab';show(tab)};
 const cap=t=>{$('cap').textContent=t||''};
 const pop=t=>{const e=$('pop');e.textContent=t;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')};
 const setF=(i,sc,id)=>{if(st&&(st.F[i].id!==id||st.F[i].sc!==sc)){st.F[i].set(sc,id);st.dirty=1}};
@@ -24,9 +28,9 @@ const setF=(i,sc,id)=>{if(st&&(st.F[i].id!==id||st.F[i].sc!==sc)){st.F[i].set(sc
 const board=(a,b,sa,sb,c,sub)=>{const L=tab==='lab',T=$('teams'),live=c!==undefined,lock=!L&&(tab!=='match'||!duel&&$('setupM').hidden);T.hidden=tab==='scoring';T.classList.toggle('live',live);T.classList.toggle('lock',lock);
  [[a,'A',sa,L?'Shown by':duel?'You':'Home'],[b,'B',sb,L?'Against':'Opponent']].forEach(([t,k,n,l])=>{$('sw'+k).style.background=SCHOOLS[t.sc].suit;$('nm'+k).textContent=t.name;$('sc'+k).textContent=n===undefined?'':n;$('lb'+k).textContent=l});
  $('labB').hidden=!L;$('mO').hidden=L||lock;$('clk').hidden=!live;if(live)$('clk').innerHTML=`${c}<small>${sub}</small>`};
-const R=sc=>({sc,name:SCHOOLS[sc].name}),ME=()=>({sc:HOME,name:PLAN?me.name:SCHOOLS[HOME].name}),on2=()=>SCHOOLS[mt.os].name;
+const R=sc=>({sc,name:SCHOOLS[sc].name}),ME=()=>({sc:HOME,name:PLAN?me.name:SCHOOLS[HOME].name}),on2=()=>said(mt.os);
 const opts=(o,s)=>Object.entries(o).map(([k,n])=>`<option value="${k}"${k===s?' selected':''}>${esc(n)}</option>`).join('');
-const names=()=>Object.fromEntries(Object.entries(ROSTER).map(([k,r])=>[k,r.name])),rivals=()=>Object.fromEntries(Object.entries(SCHOOLS).filter(([k])=>k!==HOME).map(([k,s])=>[k,`${s.name} ${s.mascot}`]));
+const names=()=>Object.fromEntries(Object.entries(ROSTER).map(([k,r])=>[k,r.name])),rivals=()=>Object.fromEntries(Object.entries(SCHOOLS).filter(([k])=>k!==HOME).map(([k,s])=>[k,`${s.name} ${s.mascot}`.trim()]));
 
 // The level slider decides which techniques are in the menu and in random play.
 const LKEY='ahs-tigers-level',bars=n=>`<svg class="bars" viewBox="0 0 18 16" aria-hidden="true">${[[1,6],[7,10],[13,15]].map(([x,h],i)=>`<rect class="${i<n?'on':''}" x="${x}" y="${16-h}" width="4" height="${h}" rx="1"/>`).join('')}</svg>`;
@@ -40,16 +44,27 @@ function setLevel(n){if(n===level)return;level=n;try{localStorage.setItem(LKEY,n
  fillMoves();lab.bag=shuffled();if(LEVEL[mv.id]<=level){$('mv').value=mv.id;lab.bag=lab.bag.filter(k=>k!==mv.id);if(lab.wait){stopNext();playNext()}}else openMove(lab.bag[0])}
 function fill(){
  fillMoves();
- $('labB').innerHTML=opts(rivals());fillOpp();$('mA').innerHTML=$('pA').innerHTML=opts(names(),me.id);$('mB').innerHTML=opts(Object.fromEntries(Object.entries(names()).filter(([k])=>k!=='rookie')),'dropwire');$('labB').value='petaluma';
+ $('labB').innerHTML=opts(rivals());fillOpp();$('mA').innerHTML=$('pA').innerHTML=opts(names(),me.id);$('mB').innerHTML=opts(Object.fromEntries(Object.entries(names()).filter(([k])=>k!=='rookie')),'dropwire');$('labB').value=rivalOf(HOME);
+ $('pfS').innerHTML=opts({...Object.fromEntries(Object.entries(SCHOOLS).map(([k,s])=>[k,`${s.name} ${s.mascot}`.trim()]))},HOME)
 }
-function show(t){stopNext();tab=t;if(st)st.mode('mat');$('stage').classList.toggle('refs',t==='scoring');for(const k of['lab','match','scoring','plan']){$(k).hidden=k!==t;const b=$('t-'+k);k===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current');if(k===t)$('navT').textContent=b.textContent}$('main').scrollTop=0;
+function show(t){stopNext();tab=t;if(st)st.mode('mat');$('stage').classList.toggle('refs',t==='scoring');for(const k of['lab','match','scoring','plan']){$(k).hidden=k!==t;const b=$('t-'+k);k===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}$('main').scrollTop=0;
  if(t==='lab')openMove(mv.id);if(t==='match')duel?duelHome():($('duel').hidden=true,$('solo').hidden=false,matchHome());if(t==='plan')planHome();if(t==='scoring')scoringHome()}
-for(const k of['lab','match','scoring','plan'])$('t-'+k).onclick=()=>{menu(false,true);busy=false;show(k)};
-// Section menu in the header. Feedback is a plain link in it, so it always opens the form.
-const menu=(open,back)=>{$('navL').hidden=!open;$('nav').setAttribute('aria-expanded',open);if(open)($('navL').querySelector('[aria-current]')||$('t-lab')).focus({preventScroll:true});else if(back)$('nav').focus({preventScroll:true})};
-$('nav').onclick=()=>menu($('navL').hidden);
-document.addEventListener('pointerdown',e=>{if(!$('navL').hidden&&!e.target.closest('.menu'))menu(false)},true);
-document.querySelector('.menu').onkeydown=e=>{if($('navL').hidden)return;if(e.key==='Escape')return menu(false,true);const d={ArrowDown:1,ArrowUp:-1}[e.key];if(!d)return;e.preventDefault();const L=[...$('navL').children].filter(x=>!x.hidden);L[(L.indexOf(document.activeElement)+d+L.length)%L.length].focus()};
+for(const k of['lab','match','scoring','plan'])$('t-'+k).onclick=()=>{busy=false;show(k)};
+
+// Menu: name, home school and feedback -----------------------------------------
+$('menuB').onclick=()=>{$('pfN').value=cleanName(store(NKEY));$('pfS').value=HOME;$('menu').showModal()};
+$('menuX').onclick=()=>$('menu').close();$('menu').onclick=e=>{if(e.target===$('menu'))$('menu').close()};
+$('pfN').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();$('menu').close()}};
+$('pfN').onchange=e=>{const n=e.target.value=cleanName(e.target.value);store(NKEY,n);
+ // A challenge that hasn't been sent yet picks up the new name.
+ if(duel&&!duel.turns.length){duel.names[0]=n;if(tab==='match')duelHome()}};
+$('pfS').onchange=e=>{const k=e.target.value;if(!real(k)||k===HOME)return;HOME=me.sc=k;home2nd(k);try{localStorage.setItem(HKEY,k)}catch(x){}save();
+ // The new home school can't also be the opponent.
+ if(mt&&(mt.os===k||day)){mt=null;day=null}if(school===k)school=rivalOf(k);const b=$('labB').value;
+ $('labB').innerHTML=opts(rivals());$('labB').value=b===k?rivalOf(k):b;if(b===k)lab.pick=0;fillOpp();
+ if(st){st.F[1].sc=null;st.setMark(SCHOOLS[k].mark)}busy=false;show(tab)};
+// Feedback is a plain link to the form. It stays hidden until FEEDBACK_URL is set.
+$('fbBox').hidden=!FEEDBACK_URL;$('fbEnd').href=FEEDBACK_URL;$('fbEnd').onclick=()=>setTimeout(()=>$('menu').close(),300);
 
 // Technique lab ---------------------------------------------------------------
 // Slow is on to begin with. slow() gives the speed to use: the first number when it's on, the second when it's off.
@@ -64,7 +79,7 @@ function playNext(){
  if(!lab.bag.length){lab.bag=shuffled();if(lab.bag[0]===mv.id)lab.bag.push(lab.bag.shift())}
  const id=lab.bag[0];cap('Up next: '+mvName(MV[id]));
  lab.wait=setTimeout(()=>{lab.wait=0;if(tab==='lab')openMove(id)},2200)}
-function openMove(id){mv=MV[id];lab.bag=(lab.bag||shuffled()).filter(k=>k!==id);on=[1,1,1];$('mv').value=id;if(!lab.pick){const L=Object.keys(SCHOOLS).slice(1);$('labB').value=L[M.indexOf(mv)%L.length]}
+function openMove(id){mv=MV[id];lab.bag=(lab.bag||shuffled()).filter(k=>k!==id);on=[1,1,1];$('mv').value=id;if(!lab.pick){const L=Object.keys(SCHOOLS).filter(k=>k!==HOME);$('labB').value=L[M.indexOf(mv)%L.length]}
  $('mvT').textContent=mvName(mv);$('mvO').textContent=mv.one;$('mvP').innerHTML=`${bars(LEVEL[mv.id])} ${LEVELS[LEVEL[mv.id]]} · ${mv.g} · ${mv.pts}`;$('drill').textContent=mv.drill;$('legal').textContent=mv.legal;drawKeys();run(true,true)}
 function drawKeys(){
  $('keys').innerHTML=mv.keys.map((k,i)=>`<button class="key" role="switch" aria-checked="${!!on[i]}" data-k="${i}"><i></i><b>${k[0]}</b><span>${on[i]?k[1]:k[2]}</span></button>`).join('');
@@ -109,7 +124,7 @@ function start(auto){$('mA').value=me.id;
  if($('mF').value==='day'){if(!day||day.done){const pool=Object.keys(ROSTER).filter(k=>k!=='rookie'&&k!==me.id).sort(()=>Math.random()-.5);const sc=Object.keys(SCHOOLS).filter(k=>k!==me.sc).sort(()=>Math.random()-.5);day={r:0,e:100,pool:pool.slice(0,3),sc}}$('mB').value=day.pool[day.r];school=$('mO').value=day.sc[day.r]}else day=null;
  mt={o:opp(),os:school,auto,rows:[]};mt.m=new Match(you(),hero(mt.o),{len:+$('mL').value,e0:day?day.e:100,e1:day?[100,92,86][day.r]:100});setF(0,me.sc,me.id);setF(1,mt.os,mt.o);busy=false;
  $('mInfo').textContent=day?ROUND[day.r]:'';$('mGo').textContent='Restart match';$('why').innerHTML='';$('log').innerHTML='';if(st)st.load([['neutral',.4,'']],[0,1],{fresh:true});cap('Whistle.');next()}
-$('mGo').onclick=()=>start(false);$('mAuto').onclick=()=>{if(mt&&!mt.m.over){mt.auto=!mt.auto;if(!busy)next()}else start(true)};
+$('mGo').onclick=()=>start(false);$('mFr').onclick=()=>openDuel('new');$('mAuto').onclick=()=>{if(mt&&!mt.m.over){mt.auto=!mt.auto;if(!busy)next()}else start(true)};
 function energy(){const m=mt.m;$('en').innerHTML=[myName(),on2()].map((n,i)=>`<div>${esc(n)} energy<div class="bar"><i style="width:${m.en[i]}%;background:var(${m.en[i]<40?'--red':'--good'})"></i></div></div>`).join('')}
 const POS={neutral:'On your feet, apart',tie:'Tied up on your feet',top:'You are on top',flat:'On top, and they are flat',bot:'You are on the bottom',under:'You are flat on your belly'};
 const TIP={fake:'Sets up your next shot',tie:'Opens snaps, drags and a better single',circle:'Get energy back, but risk a stall call',ride:'Burns clock and tires them out',cut:'Gives 1, chases a new 3',hands:'Makes your next escape easier',base:'Get off your belly first'};
@@ -175,10 +190,10 @@ function showSignal(id){sigId=id;if(id.startsWith('near'))nf=id;for(const e of d
  const own=id==='stalling'||id==='caution',side=own?!red:red,add=own?` Here that is ${side?'red':'green'}.`:'';
  if(st)st.signal(id,side,c=>{if(tab==='scoring')cap(c+add)});else cap(SIGNAL[id].map(x=>x[2]).filter(Boolean).join(' '))}
 // The wrestlers do the move, then the referee signals it.
-function showMove(id){if(!st)return;const g=id==='near2'?nf:id,[P0,who]=ACTION[id];st.mode('mat');setF(0,'analy','rookie');setF(1,'petaluma','metronome');cap(E2[id]);st.speed=.75;
+function showMove(id){if(!st)return;const g=id==='near2'?nf:id,[P0,who]=ACTION[id];st.mode('mat');setF(0,HOME,'rookie');setF(1,rivalOf(HOME),'metronome');cap(E2[id](one(HOME),said(rivalOf(HOME))));st.speed=.75;
  st.load(P0.map((k,i)=>[k,i===P0.length-1?1.1:.4,null]),who?[1,0]:[0,1],{fresh:true,onEnd:()=>{if(tab==='scoring')showSignal(g)}});st.snapCam=1}
-const E2={takedown:'Tiger scores a takedown.',reversal:'Tiger starts on the bottom and ends up on top.',escape:'Tiger starts on the bottom and gets free.',near2:'Tiger turns Petaluma and holds the back close to the mat.',fall:'Tiger holds both of Petaluma\'s shoulders down.'};
-function scoringHome(){board(ME(),R('petaluma'));showSignal(sigId)}
+const E2={takedown:a=>`${a} scores a takedown.`,reversal:a=>`${a} starts on the bottom and ends up on top.`,escape:a=>`${a} starts on the bottom and gets free.`,near2:(a,b)=>`${a} turns ${b} and holds the back close to the mat.`,fall:(a,b)=>`${a} holds both of ${b}'s shoulders down.`};
+function scoringHome(){board(ME(),R(rivalOf(HOME)));showSignal(sigId)}
 for(const [i,r]of[['sideG',false],['sideR',true]])$(i).onclick=()=>{red=r;$('sideG').setAttribute('aria-pressed',!r);$('sideR').setAttribute('aria-pressed',r);showSignal(sigId)};
 $('scoring').onclick=e=>{const b=e.target.closest('[data-g],[data-a]');if(!b)return;b.dataset.g?showSignal(b.dataset.g):showMove(b.dataset.a)};
 
@@ -189,7 +204,7 @@ function planHome(){busy=false;$('pA').value=me.id;$('pN').value=me.name;
  for(const q of Q){const e=$('q-'+q),val=me.plan[q];if(q==='setup'||q==='pace'){const o=[...e.options].map(x=>+x.value);e.value=o.reduce((a,b)=>Math.abs(b-val)<Math.abs(a-val)?b:a);me.plan[q]=+e.value}else e.value=val}
  setF(0,me.sc,me.id);planB();cap(ROSTER[me.id].blurb);if(st){st.load([['neutral',.3,null]],[0,1],{fresh:true});st.snapCam=1}
  if(!$('res').innerHTML)simulate()}
-const planB=()=>{const o=me.sc==='petaluma'?'analy':'petaluma';setF(1,o,'tidewall');board(ME(),R(o))};
+const planB=()=>{const o=rivalOf(HOME);setF(1,o,'tidewall');board(ME(),R(o))};
 const stale=()=>{simRun++;$('simS').textContent='Settings changed. Run it again.';$('sim').disabled=false;save();if(mt)mt=null};
 $('pA').onchange=e=>{me=fresh(e.target.value,me.sc,me.name);save();mt=null;planHome();simulate()};
 $('pN').oninput=e=>{me.name=e.target.value||SCHOOLS[me.sc].name;save();planB()};
@@ -254,12 +269,12 @@ const line2=(ev,g)=>{const n=E[ev.id].name.toLowerCase(),a=g.names[ev.i],b=g.nam
  const p=ev.pts.map(q=>`${q[2]} ${g.names[q[0]]}, ${q[1]}`).join('. ');if(ev.ok)return ev.id==='breakdown'?`${a} breaks ${b} down flat.`:ev.id==='base'?`${a} gets back to hands and knees.`:`${a} hits the ${n}. ${p}.`;return ev.ctr?`${b} stops the ${n} and scores. ${p}.`:`${b} stops the ${n}.`};
 const read2=(ev,g)=>{if(ev.read===null)return'';const d=DUEL[ev.place].def[ev.d][0].toLowerCase(),w=DUEL.why[ev.id][ev.read?0:1],b=ev.i===g.me?who(g)+' chose':'You chose';
  return`${b} “${d}”: ${ev.read?'the right read':'not the best read'}. ${w}${ev.read&&ev.ok?' It still got through this time.':!ev.read&&!ev.ok?' It could have worked, but not this time.':''}`};
-const board2=(g,sc,n)=>board({sc:HOME,name:mine(g)},{sc:'tiger2',name:who(g)},sc[g.me],sc[1-g.me],Math.min(n+(replay(g.id,g.turns.slice(0,n)).over?0:1),DUEL.max),'of '+(n>=DUEL.limit?DUEL.max:DUEL.limit));
-function duelHome(){const g=duel;if(!g)return;busy=false;$('solo').hidden=true;$('duel').hidden=false;setF(0,HOME,'rookie');setF(1,'tiger2','rookie');
+const board2=(g,sc,n)=>board({sc:HOME,name:mine(g)},{sc:'away',name:who(g)},sc[g.me],sc[1-g.me],Math.min(n+(replay(g.id,g.turns.slice(0,n)).over?0:1),DUEL.max),'of '+(n>=DUEL.limit?DUEL.max:DUEL.limit));
+function duelHome(){const g=duel;if(!g)return;busy=false;$('solo').hidden=true;$('duel').hidden=false;setF(0,HOME,'rookie');setF(1,'away','rookie');
  const r=replay(g.id,g.turns);
- if(inClaude){board({sc:HOME,name:'AHS Tigers'},{sc:'tiger2',name:'Your friend'});cap('Challenges run on the website.');$('duel').innerHTML=`<h2>Challenge a friend</h2><p>Challenges run on the public website, so your friend can open them without an account.</p><div class="send"><a href="${SITE}#challenge">Open the website</a><button data-x="leave">Wrestle a school</button></div>`;return}
+ if(inClaude){board(ME(),{sc:'away',name:'Your friend'});cap('Challenges run on the website.');$('duel').innerHTML=`<h2>Challenge a friend</h2><p>Challenges run on the public website, so your friend can open them without an account.</p><div class="send"><a href="${SITE}#challenge">Open the website</a><button data-x="leave">Wrestle a school</button></div>`;return}
  if(g.seen<r.n)return showExchange(g,r,r.evs[g.seen]);
- rest(r);board2(g,r.score,r.n);if(!g.turns.length)board({sc:HOME,name:g.names[0]||'You'},{sc:'tiger2',name:g.names[1]||'Your friend'});duelPanel(g,r)}
+ rest(r);board2(g,r.score,r.n);if(!g.turns.length)board({sc:HOME,name:g.names[0]||'You'},{sc:'away',name:g.names[1]||'Your friend'});duelPanel(g,r)}
 function rest(r){if(!st)return;const a=r.ctl<0?0:r.ctl===duel.me?0:1;st.speed=slow(.5,1.5);st.load([[r.pos==='mat'?(r.flat?'flat':'top'):'neutral',.2,null]],[a,1-a],{fresh:true})}
 function showExchange(g,r,ev){busy=true;const before=g.seen?r.evs[g.seen-1].score:[0,0];board2(g,before,g.seen);
  cap(`${g.names[ev.i]}: ${E[ev.id].name.toLowerCase()}`);$('duel').innerHTML=`<div class="ex"><b>${esc(g.names[ev.i])} tried: ${E[ev.id].name.toLowerCase()}</b><span>Watch what happens.</span></div>`;
@@ -306,10 +321,6 @@ $('duel').onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;cons
  else if(d.o){g.draft=+d.o;duelPanel(g,replay(g.id,g.turns));$('main').scrollTop=0}
  // A defense is final as soon as it's tapped, and is stored before anything is shown.
  else if(d.d){const t=g.turns;t[t.length-1]=[t[t.length-1][0],+d.d];keep(g);$('main').scrollTop=0;duelHome()}};
-// Feedback opens a small dialog with a plain link to the form. The menu item stays hidden until FEEDBACK_URL is set.
-$('fbTop').hidden=!FEEDBACK_URL;$('fbEnd').href=FEEDBACK_URL;
-$('fbTop').onclick=()=>{menu(false,true);$('fbD').showModal()};$('fbX').onclick=()=>$('fbD').close();
-$('fbD').onclick=e=>{if(e.target===$('fbD'))$('fbD').close()};$('fbEnd').onclick=()=>setTimeout(()=>$('fbD').close(),300);
 hot?.snapshot?.(()=>({me,tab}));
 hot?.ready?hot.ready(boot):boot(hot?.data||{});
 onhashchange=readHash;readHash();

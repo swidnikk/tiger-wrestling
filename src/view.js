@@ -122,11 +122,12 @@ class Stage{
   const S=this.S=new THREE.Scene();this.cam=new THREE.PerspectiveCamera(32,1,.1,60);
   S.add(new THREE.HemisphereLight('#ffffff','#8899dd',.62));const L=this.L=new THREE.DirectionalLight('#fff6e6',.75);L.position.set(2.4,5.5,3.2);L.castShadow=true;L.shadow.mapSize.set(1024,1024);Object.assign(L.shadow.camera,{left:-2.6,right:2.6,top:2.6,bottom:-2.6,near:1,far:12});L.shadow.bias=-.0015;S.add(L,L.target);
   // mat
+  this.mark='AHS';
   const c=document.createElement('canvas');c.width=c.height=1024;const g=c.getContext('2d'),mat=()=>{g.fillStyle='#b4bfdd';g.fillRect(0,0,1024,1024);g.strokeStyle='rgba(20,40,120,.10)';g.lineWidth=3;for(const q of[256,512,768]){g.beginPath();g.moveTo(q,0);g.lineTo(q,1024);g.stroke()}
    g.strokeStyle='#1f45c4';g.lineWidth=20;g.beginPath();g.arc(512,512,452,0,7);g.stroke();g.lineWidth=11;g.beginPath();g.arc(512,512,158,0,7);g.stroke();
-   g.fillStyle='rgba(31,69,196,.30)';g.textAlign='center';g.textBaseline='middle';g.font='800 150px "Barlow Condensed","Arial Narrow",sans-serif';g.fillText('AHS',512,520);
+   g.fillStyle='rgba(31,69,196,.30)';g.textAlign='center';g.textBaseline='middle';g.font='800 150px "Barlow Condensed","Arial Narrow",sans-serif';g.fillText(this.mark,512,520);
    g.lineWidth=6;g.strokeStyle='#d4202f';g.strokeRect(478,490,68,44)};mat();
-  const t=new THREE.CanvasTexture(c);t.anisotropy=8;const m=new THREE.Mesh(new THREE.CylinderGeometry(4.6,4.6,.1,72),[new THREE.MeshLambertMaterial({color:'#16338f'}),new THREE.MeshLambertMaterial({map:t}),new THREE.MeshLambertMaterial({color:'#16338f'})]);m.position.y=-.05;m.receiveShadow=true;S.add(m);
+  const t=new THREE.CanvasTexture(c);t.anisotropy=8;this.setMark=k=>{if(k===this.mark)return;this.mark=k;mat();t.needsUpdate=true;this.dirty=1};const m=new THREE.Mesh(new THREE.CylinderGeometry(4.6,4.6,.1,72),[new THREE.MeshLambertMaterial({color:'#16338f'}),new THREE.MeshLambertMaterial({map:t}),new THREE.MeshLambertMaterial({color:'#16338f'})]);m.position.y=-.05;m.receiveShadow=true;S.add(m);
   document.fonts?.load('800 60px "Barlow Condensed"').then(()=>{mat();t.needsUpdate=true;for(const f of this.F)f.set(f.sc,f.id);this.dirty=1}).catch(()=>{});
   this.F=[new Fighter(S,'analy','dropwire'),new Fighter(S,'petaluma','tidewall')];
   // balance overlay
